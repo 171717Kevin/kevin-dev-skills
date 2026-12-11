@@ -34,7 +34,7 @@
 - [x] 链接安装原作者的 oil-skill-creator、beautify-github-readme（直接克隆，没 fork；更新用 `git -C ~/Projects/<仓库> pull`），路由表补两行（2026-12-12）
 - [x] 清理自己的两个 skill：比赛规则改成通用写法，个人偏好拆到各 skill 的 `references/my-preferences.md`（已加进 .gitignore，只在本机；仓库里只提交 `my-preferences.example.md` 模板）（2026-12-12）
 - [x] oil-research 的查证规则（信源分级、时效、置信度、链接和日期）摘进 kevin-prior-art-research；另借鉴 Spec Kit、superpowers、BMAD 等的做法，调研报告：`docs/research/2026-12-12-两个自写skill的同类参考.md`（2026-12-12）
-- [x] 覆盖规则第 5 节按角色写明模型和推理强度：派给 Codex 的一律 `--model gpt-6.1-sol --effort high`；Codex 当主 Agent 时摸底用 gpt-6-luna、medium；Claude 侧 explorer 仍用 Haiku（2026-12-12）
+- [x] 覆盖规则第 5 节按角色写明模型和推理强度：派给 Codex 的跟随 Codex 默认（不传 `--model`、`--effort`，目前 gpt-6.2-sol、high）；Codex 当主 Agent 时摸底用 gpt-6-luna、medium；Claude 侧 explorer 仍用 Haiku（2026-12-12）
 
 ---
 
