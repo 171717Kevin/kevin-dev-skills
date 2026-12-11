@@ -1,5 +1,5 @@
 ---
-name: oil-explore
+name: kevin-explore
 description: "严格只读的代码库摸底与并行探索：输出目录规模、开发约定、跨模块调用链、可复用基建与快测入口。接手陌生仓库、跨目录摸底，或规划功能、重构与排查跨文件问题前使用；不用于直接改代码、联网调研（oil-research）或审已写 diff（oil-code-review）。"
 license: MIT
 compatibility: "脚本仅依赖 Python 3.10+ 标准库与 Git；已在 macOS 验证，Linux 与 Windows 待实机验证。"

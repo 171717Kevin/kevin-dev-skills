@@ -20,6 +20,14 @@ EXPECTED_SKILLS = {
     "oil-bug-fix",
     "oil-refactor",
 }
+# kevin-dev-skills：文件夹名不变，这几个 Skill 的 name 改成了 kevin- 前缀
+RENAMED_SKILLS = {
+    "oil-delegate": "kevin-delegate",
+    "oil-explore": "kevin-explore",
+    "oil-plan": "kevin-plan",
+    "oil-bug-fix": "kevin-bug-fix",
+    "oil-code-review": "kevin-code-review",
+}
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 
 
@@ -35,7 +43,7 @@ class CollectionStructureTest(unittest.TestCase):
             skill_md = SKILLS_DIR / name / "SKILL.md"
             self.assertTrue(skill_md.is_file(), f"Missing {skill_md}")
             text = skill_md.read_text(encoding="utf-8")
-            self.assertIn(f"name: {name}", text)
+            self.assertIn(f"name: {RENAMED_SKILLS.get(name, name)}", text)
 
     def test_root_readmes_mention_all_skills_and_have_valid_local_links(self) -> None:
         for readme_name in ("README.md", "README.zh-CN.md"):

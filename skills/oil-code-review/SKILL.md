@@ -1,5 +1,5 @@
 ---
-name: oil-code-review
+name: kevin-code-review
 description: "按风险分级审查已完成的代码改动：先核对方案范围、禁改目录与文件膨胀，再做业务闭环、测试质量、复用、运行期缺陷与安全兼容核验。完成功能实现、跨文件重构或缺陷修复后准备交付、提交、提 PR 或合并前应主动使用，用户要求 review 或查隐患时也使用；不用于审方案（oil-plan）或单文件几行极小改动。"
 license: MIT
 compatibility: "脚本仅依赖 Python 3.10+ 标准库与 Git；已在 macOS 验证，Linux 与 Windows 待实机验证。"

@@ -1,5 +1,5 @@
 ---
-name: oil-delegate
+name: kevin-delegate
 description: "把边界清楚的任务委托给外部 CLI Agent（cc/wb/agy/codex/cursor/opencode/dsh/grok/kimi），返回结构化结果、续接原会话并按角色记忆执行器与模型。明确要求 oil-delegate 或调用上述 CLI 时使用；不用于普通问答或显式 /codex。"
 license: MIT
 metadata:

@@ -1,5 +1,5 @@
 ---
-name: oil-plan
+name: kevin-plan
 description: "按任务轻重制定开发方案、内审挑刺，并生成带测试与构建控频红线的派发契约与合并清单。需要写方案、审方案、评估开工就绪、多 Worktree 派单或开子 Agent 时使用；不用于只读找代码（oil-explore）、零行为变化重构（oil-refactor）或审查代码（oil-code-review）。"
 license: MIT
 compatibility: "偏好脚本仅依赖 Python 3.10+ 标准库，工作流需 Git；已在 macOS 验证，Linux 与 Windows 待实机验证。"
