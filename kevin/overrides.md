@@ -50,17 +50,19 @@
 
 ## 5. 派给谁（Claude Code 当主 Agent 时）
 
-| 任务 | 派给谁 | 权限 |
-| --- | --- | --- |
-| 小查找（3 个以内已知文件） | 主 Agent 自己 | —— |
-| 大范围摸底 | Claude 子 Agent `explorer`（Haiku，已安装时），按 kevin-explore 的规则，每路 8–12 步 | 只读 |
-| 方案确定后的实现 | Codex：`--role implement` | 可写，只限契约里允许的文件 |
-| 代码审查 | Codex：`--role review` | 只读 |
-| 方案挑刺 | `--role critique`（Codex，或返回 `USE_HOST` 时用 Claude 全新子 Agent） | 只读 |
-| 卡住的问题 | `--role diagnose` 两路：一路 Codex，一路 Claude 全新子 Agent | 只读 |
-| 产品取舍、最终验收、提交与合并 | 主 Agent，并问用户 | —— |
+| 任务 | 派给谁 | 模型与推理强度 | 权限 |
+| --- | --- | --- | --- |
+| 小查找（3 个以内已知文件） | 主 Agent 自己 | —— | —— |
+| 大范围摸底 | Claude 子 Agent `explorer`（已安装时），按 kevin-explore 的规则，每路 8–12 步 | Haiku（写在 explorer 的角色文件里） | 只读 |
+| 方案确定后的实现 | Codex：`--role implement` | gpt-6.1-sol，high | 可写，只限契约里允许的文件 |
+| 代码审查 | Codex：`--role review` | gpt-6.1-sol，high | 只读 |
+| 方案挑刺 | `--role critique`（Codex，或返回 `USE_HOST` 时用 Claude 全新子 Agent） | Codex 时 gpt-6.1-sol，high | 只读 |
+| 卡住的问题 | `--role diagnose` 两路：一路 Codex，一路 Claude 全新子 Agent | Codex 那路 gpt-6.1-sol，high | 只读 |
+| 产品取舍、最终验收、提交与合并 | 主 Agent，并问用户 | —— | —— |
 
-在 Codex 里当主 Agent 时：没有 `explorer`，摸底用 Codex 自己的子 Agent 或主 Agent 自己查；需要 Claude 帮忙时用 `--runner claude`。
+**派给 Codex 时，每次都显式传模型和推理强度**：`--model gpt-6.1-sol --effort high`，不依赖 Codex 自己的默认值（`~/.codex/config.toml` 里的默认模型可能不同）。Claude 子 Agent 只能用 Claude 模型，表里没写的沿用宿主默认。
+
+在 Codex 里当主 Agent 时：没有 `explorer`，摸底用 Codex 自己的子 Agent，能指定模型时用 gpt-6-luna、medium；不能指定就主 Agent 自己查。需要 Claude 帮忙时用 `--runner claude`。
 
 派活原则：
 
