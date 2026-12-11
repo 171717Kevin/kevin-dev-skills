@@ -41,6 +41,11 @@ for s in explore plan delegate bug-fix code-review; do
   ln -s ~/Projects/kevin-dev-skills/skills/oil-$s ~/.claude/skills/kevin-$s
   ln -s ~/Projects/kevin-dev-skills/skills/oil-$s ~/.codex/skills/kevin-$s
 done
+for s in product-build-workflow prior-art-research; do
+  ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-$s ~/.claude/skills/kevin-$s
+  ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-$s ~/.codex/skills/kevin-$s
+done
+ln -s ~/Projects/kevin-dev-skills/kevin/agents/explorer.md ~/.claude/agents/explorer.md
 ```
 
 Requires Python 3.10+ and Git. kevin-delegate also needs at least one installed and signed-in external agent (for example Codex).

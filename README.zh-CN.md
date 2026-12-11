@@ -41,6 +41,11 @@ for s in explore plan delegate bug-fix code-review; do
   ln -s ~/Projects/kevin-dev-skills/skills/oil-$s ~/.claude/skills/kevin-$s
   ln -s ~/Projects/kevin-dev-skills/skills/oil-$s ~/.codex/skills/kevin-$s
 done
+for s in product-build-workflow prior-art-research; do
+  ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-$s ~/.claude/skills/kevin-$s
+  ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-$s ~/.codex/skills/kevin-$s
+done
+ln -s ~/Projects/kevin-dev-skills/kevin/agents/explorer.md ~/.claude/agents/explorer.md
 ```
 
 需要 Python 3.10+ 和 Git。kevin-delegate 还需要至少一个已安装并登录的外部 Agent（例如 Codex）。
