@@ -4,7 +4,6 @@
 
 ## 优先做
 
-- [ ] **清理我自己的两个 skill，准备以后开源**：kevin-product-build-workflow、kevin-prior-art-research 里为比赛写的规则（例如「按要拿给投资人看来做」、香港本地比赛名单）要不要保留；去掉关于我个人的描述。个人偏好可以照 kevin-ui 的做法拆到单独文件。
 - [ ] **第一次真实派活时选角色**：kevin-delegate 的 review、critique、diagnose、implement 四个角色还没选过 Agent，第一次用到时会问一次。打算：implement、review、critique 交给 codex；diagnose 两路用 codex 和 host（Claude 自己开全新子 Agent）。
 - [ ] **在真实任务里检查 explorer**：确认它真的跑在 Haiku 上（看运行记录，不信自报），步数够不够用。
 - [ ] **Codex 的全局说明**：`~/.codex/AGENTS.md` 现在只有路由表和「先拿证据再说完成」。要不要把「用简体中文回复」「先查后做」也加进去（目前只在 `~/.claude/CLAUDE.md` 里）。
@@ -14,7 +13,6 @@
 - [ ] **进度账本用一段时间后再调整**：规则在 `kevin/overrides.md` 第 6 节，借鉴自 superpowers 的 subagent-driven-development。用顺了再考虑要不要更细（例如按任务难度选模型）。
 - [ ] **OpenAI 官方的 Codex 插件**（[openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc)）：派给 Codex 后只能干等很难受时再装，只手动用 `/codex:review` 和 `/codex:adversarial-review`。注意它的 codex-rescue 子 Agent 会主动接活，可能和 kevin-delegate 抢。
 - [ ] **oil-govern 的分支看板**：用大白话说明每条分支在哪、安不安全。需要时再装 oil-govern，或只借这一块。
-- [ ] **oil-research 的查证规则**：把信源分级（一手 / 一线实测 / 二手）、时效（近 12–18 个月）、置信度摘进 kevin-prior-art-research。
 - [ ] **oil-refactor**：真要做大重构时再装。
 - [ ] **把以前自己写的其他开发 skill 收进这个仓库**（放 `kevin/skills/`，不和原有的重名）。
 
@@ -34,6 +32,8 @@
 - [x] 停用 claude.ai 上同步的旧版 product-build-workflow、prior-art-research（2026-12-12）
 - [x] 删除 `~/.agents/skills` 里指向旧位置的两条失效链接（2026-12-12）
 - [x] 链接安装原作者的 oil-skill-creator、beautify-github-readme（直接克隆，没 fork；更新用 `git -C ~/Projects/<仓库> pull`），路由表补两行（2026-12-12）
+- [x] 清理自己的两个 skill：比赛规则改成通用写法，个人偏好拆到各 skill 的 `references/my-preferences.md`（已加进 .gitignore，只在本机；仓库里只提交 `my-preferences.example.md` 模板）（2026-12-12）
+- [x] oil-research 的查证规则（信源分级、时效、置信度、链接和日期）摘进 kevin-prior-art-research；另借鉴 Spec Kit、superpowers、BMAD 等的做法，调研报告：`docs/research/2026-12-12-两个自写skill的同类参考.md`（2026-12-12）
 
 ---
 

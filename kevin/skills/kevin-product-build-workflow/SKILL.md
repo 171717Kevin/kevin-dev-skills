@@ -1,23 +1,25 @@
 ---
 name: kevin-product-build-workflow
-description: Use when the user starts building a website, web app, internal tool or AI tool ('帮我做一个…'), or wants to re-review a half-built project ('复盘/重新审视这个项目'): runs a gated product workflow (problem → prior-art research → requirements → UI design → tech plan → build → verify) scaled to project size. Not for adding a feature or fixing a bug in an existing project: use kevin-plan.
+description: "Runs a gated product workflow (problem → prior-art research → requirements → UI design → tech plan → build → verify) scaled to project size. Use when starting a new site, web app or AI tool ('帮我做一个…') or re-reviewing a half-built one ('复盘/重新审视这个项目'). Not for features or bugs in an existing project: use kevin-plan."
 ---
 
 # 产品开发工作流（独立开发者版）
 
-融合了以下方法：Double Diamond（先定义问题再解决）、Kiro / GitHub Spec Kit（需求 → 设计 → 任务，逐段审批）、Superpowers brainstorming（一次一问、给 2–3 个方案、硬门槛、YAGNI）、BMAD（按规模分档、设 UX 角色）、Harper Reed（spec + todo 清单保存状态）、Claude 官方建议（explore → plan → code → verify）。
-
 常见问题：设计没定就开始写代码，写完再返工。
 
+开始前，如果有 [references/my-preferences.md](references/my-preferences.md)（个人偏好，只在本机），先读它。优先级：用户本次的明确要求 > 个人偏好 > 本文件的默认做法。模板见 [my-preferences.example.md](references/my-preferences.example.md)。
+
 ## 硬规则
-1. **门槛**：每个阶段结束都要等用户明确批准。阶段 4（技术方案）批准前，不写业务代码、不搭项目框架。可以写的只有线框图和设计稿。
-2. **一次一问**：每条消息只问一个问题，尽量给选择题，并标出推荐项。
+1. **门槛**：每个阶段结束都要等用户明确批准。阶段 4（技术方案）批准前，不写业务代码、不搭项目框架、不装依赖、不建项目；可以做的是阅读、调研、写本流程的文档（BRIEF、LANDSCAPE、SPEC、DESIGN、PLAN）、线框图和设计稿。
+   - 例外：S 档按第 0 步合并成一次审批；用户同意的一次性试做（spike）可以先做，始终标为「一次性」，要保留它的代码就重新过门槛。
+   - 用户跳过某个阶段（见文末），不等于批准开工写代码。
+2. **一次一问**：每条消息只问一个问题，尽量给选择题，并标出推荐项。项目文档或之前对话已经回答的，不再问。
 3. **先给选项再收敛**：方案、布局、技术栈都给 2–3 个备选，写清取舍，给出推荐。
-4. **YAGNI**：暂时用不上的功能一律不做，记入待办。
-5. **文档是活的**：开发中发现需求或设计有问题，先更新对应文档、让用户确认，再改代码。不要在代码里偷偷改。
-6. **教学模式**：每进入一个阶段，先用 1–2 句话说明这一步为什么存在、跳过会有什么后果。第一次出现的术语要顺便解释。
+4. **默认值要说出来**：用户没提、由你补上的内容，明确标成「我的建议」并说理由。用户没听到的默认值，就没有机会否决。
+5. **YAGNI**：暂时用不上的功能一律不做，记入待办。
+6. **文档是活的**：开发中发现需求或设计有问题，先更新对应文档、让用户确认，再改代码。不要在代码里偷偷改。
 7. **阶段小结**：每个阶段结束输出三项：①产出物 ②需要用户决定的问题（最多 3 个）③下一步。
-8. **先查后做**：动手前先查有没有现成的（阶段 1.5、阶段 4）。用任何库、框架或 API 之前，先查官方文档的当前版本，因为 AI 的记忆可能过时。遇到报错先查官方文档和该库的 GitHub issues，再动手改。
+8. **先查后做**：动手前先查有没有现成的（阶段 1.5、阶段 4）；用库、框架或 API 前先查官方文档的当前版本，AI 的记忆可能过时。
 
 ## 入口判断：新项目还是已有项目？
 如果当前目录已经有代码，或者用户说“复盘 / 重新审视 / 不满意这个项目”，走下面的「已有项目复盘」，然后再回到阶段 1–7。
@@ -46,14 +48,15 @@ description: Use when the user starts building a website, web app, internal tool
 - 现在是怎么做的？哪一步最痛？一周浪费多少时间？
 - 怎样算成功？要可衡量，例如“生成日报从 40 分钟降到 5 分钟”。
 - 这次明确不做什么？
-- 约束：数据从哪里来、有没有授权；公司或客户数据能不能发给外部 AI 接口（金融场景必问）；预算；截止时间。
+- 约束：数据从哪里来、有没有授权；只要计划把公司或客户的数据发给外部 AI 接口，先确认是否获准（必问）；预算；截止时间。
+每弄清一部分，用几句话复述给用户，问哪里不对或漏了什么，再问下一部分。
 产出：docs/BRIEF.md（5–15 行）。
 **门槛：用户确认问题定义。**
 
 ## 阶段 1.5：同类调研（要不要做、怎么做出差异）
 对应技能：kevin-prior-art-research 的「产品调研」模式。
-- 标准一律按「要拿给投资人看」来做，即使想法来自个人痛点，也要回答它是不是真实的市场缺口。
-- 产出 docs/LANDSCAPE.md：竞品地图、拥挤程度、差异化切口、替代方案对比、放弃信号。
+- 调研深度按 kevin-prior-art-research 的「先定深度」来定，这里不另设标准。
+- 产出 docs/LANDSCAPE.md，内容按该模式的「输出」一节。没装那个 Skill 时，至少写出：现成工具和替代方案、各自的证据链接和日期、继续或放弃的建议。
 - 调研结论可能推翻阶段 1。出现放弃信号，或现成工具已经能满足需求时，先和用户讨论是转向、fork 还是继续。
 **门槛：用户决定「继续 / 转向 / fork / 放弃」。选继续时，把差异化切口写回 BRIEF.md。**
 
@@ -65,6 +68,8 @@ description: Use when the user starts building a website, web app, internal tool
 - 主流程：用户从打开到达成目标的每一步。
 - 边界情况：没有数据、加载慢、接口报错、输入不合法。
 - 数据清单：系统要存什么、显示什么。
+- 成功标准：可衡量（时间、比例、次数），不写技术栈和实现方式。
+- 拿不准的地方：有合理默认值的，直接用默认值并写进「假设」一节；只有会改变范围、又没有合理默认值的，才标「待澄清」，最多 3 处，逐个问用户后填回。
 产出：docs/SPEC.md。先做一遍自查：有没有占位符、前后矛盾、含糊表述、范围太大。再交给用户。
 **门槛：用户确认 MVP 范围。**
 
@@ -72,7 +77,7 @@ description: Use when the user starts building a website, web app, internal tool
 对应技能：frontend-design、design:design-critique、design:ux-copy。如果有 Design 类型的 artifact，设计稿就做在里面。
 1. **信息架构**：有哪些页面、页面之间怎么跳转（可以画一张简单流程图）。
 2. **低保真线框**：只用灰色方块和文字，给关键页面出 2–3 种布局。先确定布局和信息层级。
-3. **视觉方向**：让用户从 2–3 个参考风格里选，例如“信息密集，接近 Bloomberg / Wind 终端”或“简洁，接近 Linear / Notion”。确定后定下设计 token：颜色、字体、字号、间距、圆角。
+3. **视觉方向**：让用户从 2–3 个参考风格里选，例如“信息密集，像专业数据终端”或“简洁，接近 Linear / Notion”。确定后定下设计 token：颜色、字体、字号、间距、圆角。
 4. **高保真关键页面**：包括空状态、加载状态、错误状态，以及是否需要适配手机。
 5. 用 design-critique 自查层级和一致性，用 ux-copy 打磨按钮和提示文字。
 产出：设计稿 + docs/DESIGN.md（token、组件清单、各页面状态）。
@@ -80,15 +85,15 @@ description: Use when the user starts building a website, web app, internal tool
 
 ## 阶段 4：技术方案与任务拆分
 对应技能：kevin-prior-art-research 的「技术参考」模式 + kevin-plan（写方案、挑刺、派活）。没装 kevin-plan 时可用 engineering:architecture、engineering:system-design。
-- **交给 kevin-plan**：本阶段起由 kevin-plan 写技术方案（多数按 L3 写进 docs/），把 BRIEF.md、SPEC.md、DESIGN.md 和 REFERENCES.md 作为已确认的输入交给它，不重新定义需求。下面几条是本工作流对方案的硬要求，kevin-plan 要照做。
-- **先看别人怎么做**：写方案前，用 kevin-prior-art-research 找 3–5 个同类开源项目、官方模板或示例，产出 docs/REFERENCES.md。重点提炼：核心数据模型（有哪些实体、实体之间什么关系）；哪些部分各家都一样（稳定，可以放心定下来）；哪些部分各家差异很大（易变，要设计成好改的）；可以直接用的库；许可证是否允许借用。
+- **先看别人怎么做**：写方案前，用 kevin-prior-art-research 模式 B 产出 docs/REFERENCES.md。没装那个 Skill 时，至少写出 3–5 个同类开源项目或官方模板，各自的核心数据模型、许可证和可以借的部分。
+- **交给 kevin-plan**：本阶段起由 kevin-plan 写技术方案（多数按 L3 写进 docs/）。交接时告诉它：「需求和设计已在 docs/BRIEF.md、SPEC.md、DESIGN.md 里确认过，参考项目见 REFERENCES.md」，它只补充技术方案相关的问题，不重新定义需求，也不跳过界面设计。下面几条是本工作流对方案的硬要求，kevin-plan 要照做。
 - 技术方案里要写明借鉴了哪个参考项目的哪种做法。
 - 给 2–3 套技术栈，按“简单、免费、好部署”排序。能做成静态单页，就不上后端和数据库。
 - 数据结构；用到哪些外部 API；API 密钥放在哪里（绝不能出现在前端代码里）；怎么部署。
 - 任务清单 docs/PLAN.md：每个任务小到完成后可以单独验证，用 [ ] 勾选框。默认顺序：
   1. 项目骨架
   2. 静态页面 + 假数据，照着设计稿做
-  3. 用户确认界面
+  3. 有界面时：用户确认界面后，才接真实数据
   4. 接真实数据或后端
   5. 接 AI 或外部 API
   6. 处理边界情况和报错
@@ -98,25 +103,20 @@ description: Use when the user starts building a website, web app, internal tool
 ## 阶段 5：开发
 - 由 kevin-plan 按 PLAN.md 派活（可经 kevin-delegate 交给 Codex）和验收，进度直接记在 PLAN.md 里。
 - 严格按 PLAN.md 一次做一个任务。做完先验证：实际运行、截图和设计稿对比、检查有没有报错。验证通过再打勾。
-- 完成假数据界面后，必须停下来让用户看。
-- 原因不明的报错用 kevin-bug-fix（没装时用 engineering:debug）：先复现，再定位，再修复。定位时先查官方文档和该库的 GitHub issues，看是不是已知问题或用法错误。同一个报错靠猜改了两次还没好，就停下来查资料，不要继续试。
+- 测试驱动开发（先写会失败的测试再写代码）只用在有业务逻辑的部分，比如数据计算、解析、API 调用。纯展示的页面不强制写测试。
+- 原因不明的报错用 kevin-bug-fix（没装时用 engineering:debug）：先复现；第一次修改前，先核对当前官方文档和该库已知的 GitHub issues；再定位、修复。同一个报错靠猜改了两次还没好，就停下来查资料，不要继续试。
 - 开发中用户提新想法：记入 SPEC.md 的待办。除非用户明确要改 MVP 范围，否则不做。
 
 ## 阶段 6：验收与上线
 - 对照 SPEC.md 的验收标准逐条检查，列出通过和未通过的项。
 - kevin-code-review 审查（没装时用 engineering:code-review）：密钥是否泄露、输入是否校验、敏感数据是否外发。
 - engineering:deploy-checklist，并写一份 README：怎么运行、怎么用。
+- 收尾合并按 kevin-plan 的收尾清单做，然后进入阶段 7。
 
 ## 阶段 7：复盘
 用 3–5 行写入 docs/LEARNINGS.md：哪里返工了、为什么、下次在哪个阶段提前拦住。下个项目开始前先读一遍。
 
-## 与 kevin-plan 交接（装了 kevin-dev-skills 时）
-- 分工：阶段 1–3（问题、需求、界面设计）由本工作流负责；阶段 4–6（技术方案、开发、验收）交给 kevin-plan，排错用 kevin-bug-fix，审查用 kevin-code-review。
-- 交接时告诉 kevin-plan：「需求和设计已在 docs/BRIEF.md、SPEC.md、DESIGN.md 里确认过」，只补充技术方案相关的问题，不重新定义需求，也不跳过界面设计。
-- 计划里必须保留「先做静态页面 + 假数据 → 用户确认界面 → 再接真实数据」的顺序。
-- 验收时逐条对照 SPEC.md 的验收标准检查，列出通过和未通过的项。
-- 测试驱动开发（先写会失败的测试再写代码）只用在有业务逻辑的部分，比如数据计算、解析、API 调用。纯展示的页面不强制写测试。
-- 收尾合并按 kevin-plan 的收尾清单做。之后回到本工作流的阶段 7 做复盘。
-
 ## 用户想跳过某个阶段时
 说明当前在哪个阶段、缺什么产出、跳过的风险是什么（一句话）。用户坚持就跳过，并在对应文档里注明“已跳过，原因：…”。
+
+出处和借鉴明细见 [references/sources.md](references/sources.md)。

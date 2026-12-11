@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 .data/
 skill-workspaces/
+
+# 个人偏好只留在本机，不提交（模板见各 skill 的 my-preferences.example.md）
+kevin/skills/*/references/my-preferences.md

@@ -1,0 +1,2 @@
+# 出处（kevin-prior-art-research）
+只借思路，用自己的话改写：信源分级、时效、置信度来自同仓库的 oil-research（MIT）；「先写明要服务的决定」「记忆不算证据」来自 [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)（MIT）；竞品地图分组来自 [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins)（Apache-2.0）；「待验证 + 下一步怎么查」来自 [daymade/claude-code-skills](https://github.com/daymade/claude-code-skills)（MIT）。明细见本仓库 docs/research/2026-12-12-两个自写skill的同类参考.md。
