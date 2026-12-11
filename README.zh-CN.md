@@ -62,6 +62,10 @@ git merge upstream/main
 
 两份 README 在合并时永远保留我自己的版本（见 `.gitattributes`；新克隆后需要运行一次 `git config merge.ours.driver true`）。
 
+## 未来计划
+
+见 [ROADMAP.md](ROADMAP.md)：待办、同步作者更新、推送前检查，以及停用与恢复清单。
+
 ## 致谢
 
 基于 [oil-oil/oil-dev-skills](https://github.com/oil-oil/oil-dev-skills)（MIT 协议）修改。流程、参考文档、脚本和测试来自原项目；本版本给 5 个 Skill 改了名字，去掉了 README 里的推广内容，并加入了上面的覆盖规则。

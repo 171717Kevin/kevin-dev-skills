@@ -62,6 +62,10 @@ git merge upstream/main
 
 Both READMEs always keep my version during merges (see `.gitattributes`; after a fresh clone, run `git config merge.ours.driver true` once).
 
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) (in Chinese): to-dos, syncing upstream, pre-push checks, and how to disable or restore each installed link.
+
 ## Credits
 
 Based on [oil-oil/oil-dev-skills](https://github.com/oil-oil/oil-dev-skills) (MIT). The workflows, references, scripts and tests come from the original project; this edition renames five skills, removes promotional content from the README, and adds the overrides file above.
