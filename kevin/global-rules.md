@@ -1,0 +1,21 @@
+# 开发规则（kevin-dev-skills）
+
+## 用哪个 skill
+
+和写代码、做产品相关的请求，按下表选 skill。用户点名某个 skill 时，以点名为准。
+
+| 用户的请求 | 用 |
+| --- | --- |
+| 从零做新项目、网站、工具（「帮我做一个…」），或复盘半成品项目 | kevin-product-build-workflow |
+| 要不要做、有没有同类、找开源参考 | kevin-prior-art-research |
+| 已有项目里加功能、改功能，写方案或审方案 | kevin-plan |
+| 报错、崩溃、结果不对，而且原因不明 | kevin-bug-fix |
+| 改完准备交付、提交、合并，或要求审查代码 | kevin-code-review |
+| 摸清陌生仓库、跨模块查调用链 | kevin-explore |
+| 把任务交给 Codex、Claude 等其他 Agent | kevin-delegate |
+
+其他开发类 skill（superpowers、engineering 插件等）和上表同时命中时，用上表的。简单问答、原因和改法都清楚的一两行小改动，不必走 skill。
+
+## 先拿证据，再说完成
+
+说「完成了」「修好了」「测试通过」之前，先运行能证明它的命令（测试、构建、实际运行），在回复里给出真实结果。没运行或运行不了的，明确说没验证，不用推测代替。
