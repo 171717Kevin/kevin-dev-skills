@@ -8,6 +8,8 @@ metadata:
 
 # oil-bug-fix
 
+先读 [references/kevin-overrides.md](references/kevin-overrides.md)，其中的规则优先级最高。
+
 ## 核心规则
 
 - **先复现，再找原因**：没有复现就不下结论，也不宣布修好。

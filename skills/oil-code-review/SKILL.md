@@ -9,6 +9,8 @@ metadata:
 
 # oil-code-review
 
+先读 [references/kevin-overrides.md](references/kevin-overrides.md)，其中的规则优先级最高。
+
 `SKILL_DIR` 指当前 Skill 的绝对目录；`<python>` 指 Python 3.10+（macOS/Linux 通常为 `python3`，Windows 通常为 `py -3`）；`REVIEW_HELPER` 是 `<python> "$SKILL_DIR"/scripts/review_helper.py` 的简写。
 
 ## 核心规则

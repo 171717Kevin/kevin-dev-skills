@@ -9,6 +9,8 @@ metadata:
 
 # oil-plan
 
+先读 [references/kevin-overrides.md](references/kevin-overrides.md)，其中的规则优先级最高。
+
 `SKILL_DIR` 指当前 Skill 的绝对目录；`<python>` 指 Python 3.10+（macOS/Linux 通常为 `python3`，Windows 通常为 `py -3`）；`PREFS` 是 `<python> "$SKILL_DIR"/scripts/preferences.py` 的简写，读写本机个人偏好 `~/.oil-dev/preferences.md`。`REVIEW_HELPER` 指 `oil-code-review` 自带的 `review_helper.py`；未安装时用 `git status` 与 `git diff --stat` 对照契约代替。
 
 ## 核心规则
