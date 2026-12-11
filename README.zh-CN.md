@@ -23,6 +23,13 @@
 | —— | [`oil-refactor`](skills/oil-refactor/SKILL.md) | 功能不变的结构重构 | 暂不安装 |
 | —— | [`oil-govern`](skills/oil-govern/SKILL.md) | 长期项目治理、分支看板 | 暂不安装 |
 
+另外两个是我自己写的，放在 `kevin/skills/`：
+
+| 名字 | 做什么 |
+| --- | --- |
+| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | 从零做新项目：问题 → 同类调研 → 需求 → 界面设计，之后交给 kevin-plan |
+| [kevin-prior-art-research](kevin/skills/kevin-prior-art-research/SKILL.md) | 同类调研：找竞品和开源参考 |
+
 ## 安装
 
 不用 `npx skills add`，每个 Skill 单独建一个符号链接（指向仓库里的文件夹，更新仓库就等于更新 Skill）：

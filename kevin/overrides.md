@@ -25,14 +25,14 @@
 
 **原文建议转去未安装的 Skill 时：**
 
-- 转 `oil-research`：有 prior-art-research 就用它（模式 B：技术参考）；没有就自己查官方文档和一手资料，附链接和日期。
+- 转 `oil-research`：有 kevin-prior-art-research 就用它（模式 B：技术参考）；没有就自己查官方文档和一手资料，附链接和日期。
 - 转 `oil-refactor`：按 kevin-plan 处理，并告诉用户「这是不改功能的重构，没装专门的重构 Skill，改前改后靠测试证明行为一样」。
 - 转 `oil-govern`（清理 worktree、分支、缓存、写自动检查）：只读列出清单给用户，每一项等用户决定，不自己删。
 
 ## 2. 和其他 Skill 同时命中时
 
 - 同时命中 superpowers（如 systematic-debugging、writing-plans、subagent-driven-development、requesting-code-review、brainstorming）或 engineering 插件（如 code-review、debug）时，用对应的 kevin-xxx，不再走那边的流程。
-- **product-build-workflow 和 kevin-plan 的分界**：从零开始的新项目或大改版，先走 product-build-workflow 的阶段 1–3（问题、需求、界面设计）；从阶段 4（技术方案）起交给 kevin-plan，开工前先读项目 `docs/` 里已确认的 BRIEF.md、SPEC.md、DESIGN.md，不重新定义需求。已有项目里加功能、改问题，直接用 kevin-plan。
+- **kevin-product-build-workflow 和 kevin-plan 的分界**：从零开始的新项目或大改版，先走 kevin-product-build-workflow 的阶段 1–3（问题、需求、界面设计）；从阶段 4（技术方案）起交给 kevin-plan，开工前先读项目 `docs/` 里已确认的 BRIEF.md、SPEC.md、DESIGN.md，不重新定义需求。已有项目里加功能、改问题，直接用 kevin-plan。
 
 ## 3. 用户的工作规矩
 
@@ -79,5 +79,5 @@
 
 - 每派出一个任务、每验收完一个任务，加一行：任务、分支或 worktree、派活的会话编号（kevin-delegate 返回的 `session_id`）、状态（已派 / 已验收 / 返工中）、一句话结果。
 - 对话被压缩或换了新对话后，先读这个文件和 `git log`，再接着做，不凭记忆，也不重复派已经验收过的任务。
-- 走 product-build-workflow 的新项目已经有 `docs/PLAN.md` 勾选清单时，直接在它里面记，不另建文件。
+- 走 kevin-product-build-workflow 的新项目已经有 `docs/PLAN.md` 勾选清单时，直接在它里面记，不另建文件。
 - 任务全部合并后，把这个文件和 L3 规格一起归档或删除（按 kevin-plan 收尾清单第 7 条）。

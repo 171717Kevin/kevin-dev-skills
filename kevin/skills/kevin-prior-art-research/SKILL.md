@@ -1,5 +1,5 @@
 ---
-name: prior-art-research
+name: kevin-prior-art-research
 description: Use before building or pitching something new to find competitors, hackathon projects, open-source repos and big-vendor features ('有没有同类/竞品调研/要不要做'), or before technical design to find reference implementations ('找开源参考/别人怎么做的'). Two modes: product landscape and technical references.
 ---
 

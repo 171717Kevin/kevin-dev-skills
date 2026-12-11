@@ -1,6 +1,6 @@
 ---
-name: product-build-workflow
-description: Use when the user starts building a website, web app, internal tool or AI tool ('帮我做一个…'), or wants to re-review a half-built project ('复盘/重新审视这个项目'): runs a gated product workflow (problem → prior-art research → requirements → UI design → tech plan → build → verify) scaled to project size.
+name: kevin-product-build-workflow
+description: Use when the user starts building a website, web app, internal tool or AI tool ('帮我做一个…'), or wants to re-review a half-built project ('复盘/重新审视这个项目'): runs a gated product workflow (problem → prior-art research → requirements → UI design → tech plan → build → verify) scaled to project size. Not for adding a feature or fixing a bug in an existing project: use kevin-plan.
 ---
 
 # 产品开发工作流（独立开发者版）
@@ -24,12 +24,12 @@ description: Use when the user starts building a website, web app, internal tool
 
 ## 已有项目复盘
 1. **存档**：确认改动已提交到 git，建立新分支（例如 redesign）。未经用户同意不要删除任何代码。
-2. **摸清现状**（只读）：读代码，能运行就跑起来并截图各页面。写 docs/AS-IS.md，内容包括：产品现在能做什么、有哪些页面、主流程是什么；技术栈和项目结构；完成、半成品、写死假数据的部分各有哪些；发现的问题（分产品定位、界面体验、代码质量三类）。
+2. **摸清现状**（只读，装了 kevin-explore 就按它做）：读代码，能运行就跑起来并截图各页面。写 docs/AS-IS.md，内容包括：产品现在能做什么、有哪些页面、主流程是什么；技术栈和项目结构；完成、半成品、写死假数据的部分各有哪些；发现的问题（分产品定位、界面体验、代码质量三类）。
 3. **了解用户的不满**：一次一问。当初想做什么？现在不满意哪里？产品今后是用来演示、自己用，还是给别人用？黑客松或演示型作品要特别指出哪些是为演示做的表面工夫。
 4. **定目标**：照阶段 1–2 重写 BRIEF.md 和 SPEC.md，并标出与 AS-IS 的差异。
 5. **重做设计**：只对需要改的页面走阶段 3。
 6. **保留 / 重构 / 重写**：按模块列出建议、取舍和工作量，由用户决定。不要默认全部重写：后端逻辑能用时，优先只重做界面。
-7. 之后进入阶段 4（或交给 Superpowers 的 writing-plans）。
+7. 之后进入阶段 4（交给 kevin-plan）。
 
 ## 第 0 步：按规模分档（新项目先做这一步）
 - **S 档**（半天内：单页小工具、脚本、Excel 自动化）：先花 15 分钟快速查有没有现成工具或模板可以直接用（阶段 1.5 的快速版）。然后把阶段 1–4 合并成一页 ONE-PAGER（问题、功能、一张线框、技术方案、参考项目），确认一次就开发。
@@ -51,7 +51,7 @@ description: Use when the user starts building a website, web app, internal tool
 **门槛：用户确认问题定义。**
 
 ## 阶段 1.5：同类调研（要不要做、怎么做出差异）
-对应技能：prior-art-research 的「产品调研」模式。
+对应技能：kevin-prior-art-research 的「产品调研」模式。
 - 标准一律按「要拿给投资人看」来做，即使想法来自个人痛点，也要回答它是不是真实的市场缺口。
 - 产出 docs/LANDSCAPE.md：竞品地图、拥挤程度、差异化切口、替代方案对比、放弃信号。
 - 调研结论可能推翻阶段 1。出现放弃信号，或现成工具已经能满足需求时，先和用户讨论是转向、fork 还是继续。
@@ -79,8 +79,9 @@ description: Use when the user starts building a website, web app, internal tool
 **门槛：用户明确说“布局和风格确定”。**
 
 ## 阶段 4：技术方案与任务拆分
-对应技能：engineering:architecture、engineering:system-design、prior-art-research 的「技术参考」模式。
-- **先看别人怎么做**：写方案前，用 prior-art-research 找 3–5 个同类开源项目、官方模板或示例，产出 docs/REFERENCES.md。重点提炼：核心数据模型（有哪些实体、实体之间什么关系）；哪些部分各家都一样（稳定，可以放心定下来）；哪些部分各家差异很大（易变，要设计成好改的）；可以直接用的库；许可证是否允许借用。
+对应技能：kevin-prior-art-research 的「技术参考」模式 + kevin-plan（写方案、挑刺、派活）。没装 kevin-plan 时可用 engineering:architecture、engineering:system-design。
+- **交给 kevin-plan**：本阶段起由 kevin-plan 写技术方案（多数按 L3 写进 docs/），把 BRIEF.md、SPEC.md、DESIGN.md 和 REFERENCES.md 作为已确认的输入交给它，不重新定义需求。下面几条是本工作流对方案的硬要求，kevin-plan 要照做。
+- **先看别人怎么做**：写方案前，用 kevin-prior-art-research 找 3–5 个同类开源项目、官方模板或示例，产出 docs/REFERENCES.md。重点提炼：核心数据模型（有哪些实体、实体之间什么关系）；哪些部分各家都一样（稳定，可以放心定下来）；哪些部分各家差异很大（易变，要设计成好改的）；可以直接用的库；许可证是否允许借用。
 - 技术方案里要写明借鉴了哪个参考项目的哪种做法。
 - 给 2–3 套技术栈，按“简单、免费、好部署”排序。能做成静态单页，就不上后端和数据库。
 - 数据结构；用到哪些外部 API；API 密钥放在哪里（绝不能出现在前端代码里）；怎么部署。
@@ -95,27 +96,27 @@ description: Use when the user starts building a website, web app, internal tool
 **门槛：用户批准方案和清单后，才可以写代码。**
 
 ## 阶段 5：开发
+- 由 kevin-plan 按 PLAN.md 派活（可经 kevin-delegate 交给 Codex）和验收，进度直接记在 PLAN.md 里。
 - 严格按 PLAN.md 一次做一个任务。做完先验证：实际运行、截图和设计稿对比、检查有没有报错。验证通过再打勾。
 - 完成假数据界面后，必须停下来让用户看。
-- 出错时用 engineering:debug：先复现，再定位，再修复。定位时先查官方文档和该库的 GitHub issues，看是不是已知问题或用法错误。同一个报错靠猜改了两次还没好，就停下来查资料，不要继续试。
+- 原因不明的报错用 kevin-bug-fix（没装时用 engineering:debug）：先复现，再定位，再修复。定位时先查官方文档和该库的 GitHub issues，看是不是已知问题或用法错误。同一个报错靠猜改了两次还没好，就停下来查资料，不要继续试。
 - 开发中用户提新想法：记入 SPEC.md 的待办。除非用户明确要改 MVP 范围，否则不做。
 
 ## 阶段 6：验收与上线
 - 对照 SPEC.md 的验收标准逐条检查，列出通过和未通过的项。
-- engineering:code-review 自查：密钥是否泄露、输入是否校验、敏感数据是否外发。
+- kevin-code-review 审查（没装时用 engineering:code-review）：密钥是否泄露、输入是否校验、敏感数据是否外发。
 - engineering:deploy-checklist，并写一份 README：怎么运行、怎么用。
 
 ## 阶段 7：复盘
 用 3–5 行写入 docs/LEARNINGS.md：哪里返工了、为什么、下次在哪个阶段提前拦住。下个项目开始前先读一遍。
 
-## 与 Superpowers 配合（在 Claude Code 中装了 Superpowers 时）
-- 分工：阶段 1–3（问题、需求、界面设计）由本工作流负责。阶段 4–6（计划、开发、验证）交给 Superpowers。
-- 用户开始做新项目时，先走本工作流。如果 Superpowers 的 brainstorming 自动触发，告诉它“需求和设计已在 docs/BRIEF.md、SPEC.md、DESIGN.md 里确认过”，只补充技术方案相关的问题，不要重新定义需求，也不要跳过界面设计。
-- 阶段 3 获批后：用 writing-plans 根据 SPEC.md 和 DESIGN.md 写实现计划。计划里必须保留“先做静态页面 + 假数据 → 用户确认界面 → 再接真实数据”的顺序。
-- 开发：executing-plans 或 subagent-driven-development。出错时用 systematic-debugging。
-- 验收：用 verification-before-completion，并且逐条对照 SPEC.md 的验收标准检查。
-- 测试驱动开发（TDD）只用在有业务逻辑的部分，比如数据计算、解析、API 调用。纯展示的页面不强制写测试。
-- 收尾：finishing-a-development-branch。之后回到本工作流的阶段 7 做复盘。
+## 与 kevin-plan 交接（装了 kevin-dev-skills 时）
+- 分工：阶段 1–3（问题、需求、界面设计）由本工作流负责；阶段 4–6（技术方案、开发、验收）交给 kevin-plan，排错用 kevin-bug-fix，审查用 kevin-code-review。
+- 交接时告诉 kevin-plan：「需求和设计已在 docs/BRIEF.md、SPEC.md、DESIGN.md 里确认过」，只补充技术方案相关的问题，不重新定义需求，也不跳过界面设计。
+- 计划里必须保留「先做静态页面 + 假数据 → 用户确认界面 → 再接真实数据」的顺序。
+- 验收时逐条对照 SPEC.md 的验收标准检查，列出通过和未通过的项。
+- 测试驱动开发（先写会失败的测试再写代码）只用在有业务逻辑的部分，比如数据计算、解析、API 调用。纯展示的页面不强制写测试。
+- 收尾合并按 kevin-plan 的收尾清单做。之后回到本工作流的阶段 7 做复盘。
 
 ## 用户想跳过某个阶段时
 说明当前在哪个阶段、缺什么产出、跳过的风险是什么（一句话）。用户坚持就跳过，并在对应文档里注明“已跳过，原因：…”。

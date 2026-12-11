@@ -23,6 +23,13 @@ Folder names stay unchanged so upstream updates still merge cleanly; only the fi
 | — | [`oil-refactor`](skills/oil-refactor/SKILL.md) | Behavior-preserving refactors | Not installed |
 | — | [`oil-govern`](skills/oil-govern/SKILL.md) | Long-term project governance, branch board | Not installed |
 
+Two more are my own, kept in `kevin/skills/`:
+
+| Name | What it does |
+| --- | --- |
+| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | New projects from zero: problem → prior art → requirements → UI design, then hand over to kevin-plan |
+| [kevin-prior-art-research](kevin/skills/kevin-prior-art-research/SKILL.md) | Prior-art research: competitors and open-source references |
+
 ## Install
 
 Instead of `npx skills add`, link each skill folder (updating the repo updates the skill):
