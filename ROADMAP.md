@@ -33,6 +33,7 @@
 - [x] 全局路由表和「先拿证据再说完成」：`kevin/global-rules.md`（2026-12-12）
 - [x] 停用 claude.ai 上同步的旧版 product-build-workflow、prior-art-research（2026-12-12）
 - [x] 删除 `~/.agents/skills` 里指向旧位置的两条失效链接（2026-12-12）
+- [x] 链接安装原作者的 oil-skill-creator、beautify-github-readme（直接克隆，没 fork；更新用 `git -C ~/Projects/<仓库> pull`），路由表补两行（2026-12-12）
 
 ---
 
@@ -94,6 +95,10 @@ python3 scripts/verify_repo.py
 | 15 | `~/.claude/agents/explorer.md`（角色文件，链接） | `~/Projects/kevin-dev-skills/kevin/agents/explorer.md` | 挪走：`mkdir -p ~/.claude/agents-disabled && mv ~/.claude/agents/explorer.md ~/.claude/agents-disabled/` | `mv ~/.claude/agents-disabled/explorer.md ~/.claude/agents/` |
 | 16 | `~/.codex/AGENTS.md`（链接） | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 挪走：`mkdir -p ~/.codex/disabled && mv ~/.codex/AGENTS.md ~/.codex/disabled/` | `mv ~/.codex/disabled/AGENTS.md ~/.codex/` |
 | 17 | `~/.claude/CLAUDE.md` 最后一行 `@~/Projects/kevin-dev-skills/kevin/global-rules.md`（不是链接，是引用） | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 删掉这一行（改前备份 CLAUDE.md） | 在文件末尾加回这一行：`printf '\n@~/Projects/kevin-dev-skills/kevin/global-rules.md\n' >> ~/.claude/CLAUDE.md` |
+| 18 | `~/.claude/skills/oil-skill-creator` | `~/Projects/oil-skill-creator`（原作者仓库直接克隆，没 fork） | `rm ~/.claude/skills/oil-skill-creator` | `ln -s ~/Projects/oil-skill-creator ~/.claude/skills/oil-skill-creator` |
+| 19 | `~/.codex/skills/oil-skill-creator` | 同上 | `rm ~/.codex/skills/oil-skill-creator` | `ln -s ~/Projects/oil-skill-creator ~/.codex/skills/oil-skill-creator` |
+| 20 | `~/.claude/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme`（原作者仓库直接克隆，没 fork） | `rm ~/.claude/skills/beautify-github-readme` | `ln -s ~/Projects/beautify-github-readme/skills/beautify-github-readme ~/.claude/skills/beautify-github-readme` |
+| 21 | `~/.codex/skills/beautify-github-readme` | 同上 | `rm ~/.codex/skills/beautify-github-readme` | `ln -s ~/Projects/beautify-github-readme/skills/beautify-github-readme ~/.codex/skills/beautify-github-readme` |
 
 不需要停用的：
 

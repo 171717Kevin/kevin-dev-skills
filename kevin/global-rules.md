@@ -13,8 +13,10 @@
 | 改完准备交付、提交、合并，或要求审查代码 | kevin-code-review |
 | 摸清陌生仓库、跨模块查调用链 | kevin-explore |
 | 把任务交给 Codex、Claude 等其他 Agent | kevin-delegate |
+| 新建、评审、整改 Skill | oil-skill-creator |
+| 美化或审查 GitHub README，做 README 头图、配图 | beautify-github-readme |
 
-其他开发类 skill（superpowers、engineering 插件等）和上表同时命中时，用上表的。简单问答、原因和改法都清楚的一两行小改动，不必走 skill。
+其他开发类 skill（superpowers、engineering 插件、skill-creator 等）和上表同时命中时，用上表的。简单问答、原因和改法都清楚的一两行小改动，不必走 skill。
 
 ## 先拿证据，再说完成
 
