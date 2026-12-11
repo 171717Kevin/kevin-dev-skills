@@ -5,7 +5,6 @@
 ## 优先做
 
 - [ ] **清理我自己的两个 skill，准备以后开源**：kevin-product-build-workflow、kevin-prior-art-research 里为比赛写的规则（例如「按要拿给投资人看来做」、香港本地比赛名单）要不要保留；去掉关于我个人的描述。个人偏好可以照 kevin-ui 的做法拆到单独文件。
-- [ ] **更新 claude.ai 上同步的旧版**：桌面 App 里还有旧名字的 product-build-workflow、prior-art-research 插件，内容是改造前的。要么用仓库里的新版替换，要么停用，避免和本机的 kevin- 版本同时出现。
 - [ ] **第一次真实派活时选角色**：kevin-delegate 的 review、critique、diagnose、implement 四个角色还没选过 Agent，第一次用到时会问一次。打算：implement、review、critique 交给 codex；diagnose 两路用 codex 和 host（Claude 自己开全新子 Agent）。
 - [ ] **在真实任务里检查 explorer**：确认它真的跑在 Haiku 上（看运行记录，不信自报），步数够不够用。
 - [ ] **Codex 的全局说明**：`~/.codex/AGENTS.md` 现在只有路由表和「先拿证据再说完成」。要不要把「用简体中文回复」「先查后做」也加进去（目前只在 `~/.claude/CLAUDE.md` 里）。
@@ -32,6 +31,8 @@
 - [x] 把 product-build-workflow、prior-art-research 收进仓库并改名 kevin-，阶段 4–6 交给 kevin-plan（2026-12-12）
 - [x] 用链接安装 7 个 skill 到 Claude 和 Codex，加 explorer 子 Agent，配置 kevin-delegate（2026-12-12）
 - [x] 全局路由表和「先拿证据再说完成」：`kevin/global-rules.md`（2026-12-12）
+- [x] 停用 claude.ai 上同步的旧版 product-build-workflow、prior-art-research（2026-12-12）
+- [x] 删除 `~/.agents/skills` 里指向旧位置的两条失效链接（2026-12-12）
 
 ---
 
@@ -104,9 +105,9 @@ python3 scripts/verify_repo.py
 - codex-team-mode：`~/.codex/agents/` 目录不存在，没有安装任何角色文件，包括派发守卫 `default.toml`。以后如果装了，在上面的表里补上每个角色文件，停用方式一律是挪到 `~/.codex/agents-disabled/`：`mkdir -p ~/.codex/agents-disabled && mv ~/.codex/agents/default.toml ~/.codex/agents-disabled/`；恢复：`mv ~/.codex/agents-disabled/default.toml ~/.codex/agents/`。
 - oil-research、oil-refactor、oil-govern：只在仓库里，没装。
 
-#### 待处理的遗留链接
+#### 备份
 
-- `~/.agents/skills/product-build-workflow`、`~/.agents/skills/prior-art-research`：指向已经搬走的旧位置，目前是失效链接（改名后不再需要，新版已装在 `~/.codex/skills`）。是否删除等确认。旧文件夹原样备份在 `~/Projects/kevin-dev-skills-backup-2026-12-12/`。
+- 改造前的 product-build-workflow、prior-art-research 旧文件夹，以及改动前的 `~/.claude/CLAUDE.md`，原样备份在 `~/Projects/kevin-dev-skills-backup-2026-12-12/`。
 
 #### 建议的停用顺序
 
