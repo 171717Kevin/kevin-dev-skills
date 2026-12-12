@@ -61,7 +61,7 @@
 - [x] 安装、停用、核对链接改用 `scripts/links.py`，ROADMAP 的表由它生成（2026-12-12）
 - [x] 把 `kevin-refactor` 和 Claude Code 的 `skill-router` 加入安装清单，现有 8 个 kevin skill（2026-12-12）
 - [x] 「用简体中文回复」「先查后做」并进 `kevin/global-rules.md`，Codex 和 Claude 共用；`~/.claude/CLAUDE.md` 只剩引用那一行（改前备份为同目录的 `CLAUDE.md.bak-20261212-135457`）（2026-12-12）
-- [x] 自写的 version-planner 并进 kevin-product-build-workflow（`references/version-planning.md`）；原目录挪到备份目录，删掉了 `~/.agents/skills/version-planner` 这条指向它的链接（2026-12-12）
+- [x] 自写的 version-planner 并进 kevin-product-build-workflow（`references/version-planning.md`）；原目录挪到备份目录（2026-12-12 已移到废纸篓），删掉了 `~/.agents/skills/version-planner` 这条指向它的链接（2026-12-12）
 - [x] 本仓库装了 pre-push 钩子（`.git/hooks/pre-push` → `scripts/prepush_check.py`，只在本机）（2026-12-12）
 - [x] 修好本机装了 opencode 时必然失败的 3 条 kevin-delegate 测试；新增自写 skill、路由表和链接清单的一致性检查（`tests/test_own_config.py`）；推送前检查改成脚本 `scripts/prepush_check.py`（2026-12-12）
 - [x] 按角色约定模型和推理强度，具体设置和查询位置见 `kevin/overrides.md` 第 5 节（2026-12-12）
@@ -190,8 +190,8 @@ python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那�
 
 #### 备份
 
-- 改造前的 product-build-workflow、prior-art-research 旧文件夹，以及改动前的 `~/.claude/CLAUDE.md`，原样备份在 `~/Projects/kevin-dev-skills-backup-2026-12-12/`。
-- 停用的 version-planner 也在这个目录里（`version-planner/`）。恢复：`mv ~/Projects/kevin-dev-skills-backup-2026-12-12/version-planner ~/.claude/skills/ && ln -s ~/.claude/skills/version-planner ~/.agents/skills/version-planner`。
+- 改造前的备份目录 `~/Projects/kevin-dev-skills-backup-2026-12-12/` 和交接文档 `kevin-dev-skills-HANDOFF.md` 已于 2026-12-12 移到废纸篓。
+- product-build-workflow、prior-art-research 的旧版在 git 历史里（提交 `ce8d6f7` 按原样导入）；旧 `~/.claude/CLAUDE.md` 的内容已并进 `kevin/global-rules.md`；version-planner 的内容已并进 `kevin/skills/kevin-product-build-workflow/references/version-planning.md`，原件只在废纸篓里，清空后无法恢复。
 
 #### 建议的停用顺序
 
