@@ -63,10 +63,22 @@ def main(argv: list[str] | None = None) -> int:
         check=False,
     )
     ok = rename_check.returncode == 0
+    if not ok:
+        reason = {1: "存在待自动改的 Skill 引用", 2: "存在需人工确认的 Skill 引用"}
+        print(f"[FAIL] {reason.get(rename_check.returncode, 'Skill 引用检查异常')}", file=sys.stderr)
 
     root_tests = REPO_ROOT / "tests"
     if root_tests.is_dir() and not _run_unittest_dir(root_tests, "collection"):
         ok = False
+    # 每个测试文件都要能直接运行，避免只在 discover 下才能导入。
+    for test_file in sorted(root_tests.glob("test_*.py")):
+        proc = subprocess.run(
+            [sys.executable, str(test_file), "--help"], cwd=str(REPO_ROOT),
+            capture_output=True, text=True, check=False,
+        )
+        if proc.returncode != 0:
+            print(f"[FAIL] 无法直接运行 {test_file.name}：{proc.stderr.strip()[-200:]}", file=sys.stderr)
+            ok = False
 
     for name in EXPECTED_SKILLS:
         skill_dir = SKILLS_ROOT / name

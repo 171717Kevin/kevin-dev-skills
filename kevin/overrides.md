@@ -60,7 +60,7 @@
 
 **派给 Codex 时不传 `--model`、`--effort`**：跟随 `~/.codex/config.toml` 里 `model` 和 `model_reasoning_effort` 两行的默认值（不在这里抄具体值，免得过期），要换模型只改那一处。kevin-delegate 的配置里也不存默认模型。Claude 子 Agent 只能用 Claude 模型，表里没写的沿用宿主默认。
 
-在 Codex 里当主 Agent 时：没有 `explorer`，摸底用 Codex 自己的子 Agent，能指定模型时用 gpt-6-luna、medium；不能指定就主 Agent 自己查。需要 Claude 帮忙时用 `--runner claude`。
+在 Codex 里当主 Agent 时，没有 `explorer`，摸底用 Codex 自己的子 Agent。能指定模型时用 gpt-6-luna、medium。这是为探索角色刻意固定的策略，独立于 Codex 默认模型，因此不读 `config.toml`。要调整就改本节。不能指定模型时由主 Agent 自己查。需要 Claude 帮忙时用 `--runner claude`。
 
 派活原则：
 

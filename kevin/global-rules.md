@@ -11,6 +11,7 @@
 | 从零做新项目、网站、工具（「帮我做一个…」），复盘半成品项目，或把想法拆成版本（「拆版本」「MVP 怎么做」） | kevin-product-build-workflow |
 | 要不要做、有没有同类、找开源参考 | kevin-prior-art-research |
 | 已有项目里加功能、改功能、改一批问题（哪怕每项都小），写方案或审方案 | kevin-plan |
+| 不改功能的结构重构（拆大文件、解耦、清理重复实现） | kevin-refactor |
 | 报错、崩溃、结果不对，而且原因不明 | kevin-bug-fix |
 | 改完准备交付、提交、合并，或要求审查代码 | kevin-code-review |
 | 摸清陌生仓库、跨模块查调用链 | kevin-explore |
@@ -20,9 +21,9 @@
 
 其他开发类 skill 和上表同时命中时，用上表的。已知重叠的有：内置的 code-review、simplify、security-review；engineering 插件（debug、code-review、architecture、system-design、testing-strategy、tech-debt）；product-management 插件的 write-spec、brainstorm、product-brainstorming；Anthropic 的 skill-creator；superpowers。用户用斜杠命令点名它们时，以点名为准。
 
-**摸底门槛（只有这一个数）**：一个回合里读文件和搜索合计到第 4 次还没锁定目标，或者要跨目录摸底，就调用 kevin-explore。用哪一档、要不要派 explorer 子 Agent，由 kevin-explore 决定。交接材料或用户给的可疑文件只当线索，不算「已知」。Claude Code 里的提醒 hook 按同一个数提醒。
+**摸底门槛（只有这一个数）**：读文件和搜索按工具调用次数合计，一次 Bash 调用最多计 1 次。一个回合里合计到第 4 次还没锁定目标，或者要跨目录摸底，就调用 kevin-explore。用哪一档、要不要派 explorer 子 Agent，由 kevin-explore 决定。交接材料或用户给的可疑文件只当线索，不算「已知」。Claude Code 里的提醒 hook 按同一个数提醒。
 
-只有两种情况可以不走 skill：纯问答；或者只有一处改动、只动一个文件、几行以内、原因和改法都清楚。一次要改好几项（例如「W1–W8 都改」）、跨多个文件，或者是别的会话交接过来的一批任务，都不算小改动，先走 kevin-plan。kevin-plan 自己会按 L1 / L2 / L3 定轻重，小改动走 L1，不会小事大做。
+只有两种情况可以不走 skill：纯问答；或者只有一处改动、只动一个文件、几行以内、原因和改法都清楚。纯结构重构即使跨多个文件也走 kevin-refactor。其他任务一次要改好几项（例如「W1–W8 都改」）、跨多个文件，或者是别的会话交接过来的一批任务，都不算小改动，先走 kevin-plan。kevin-plan 自己会按 L1 / L2 / L3 定轻重，小改动走 L1，不会小事大做。
 
 ## 谁来写代码
 

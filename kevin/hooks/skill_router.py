@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code 的 Skill 路由提醒（Python 3.10+ 标准库）。"""
+"""Claude Code 的 Skill 路由提醒（Python 3.9+ 标准库）。"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-START_CONTEXT = """开工和执行中途都要对照全局规则里的 Skill 路由表。只要有可能适用，就调用 Skill 工具。
+START_CONTEXT = """开工和执行中途都要对照全局规则里的 Skill 路由表。只要有可能适用，就调用 Skill 工具。纯问答和全局规则允许的单文件极小改动除外。
 
 | 常见借口 | 该做什么 |
 | --- | --- |
@@ -22,28 +22,117 @@ START_CONTEXT = """开工和执行中途都要对照全局规则里的 Skill 路
 
 kevin 系列 Skill 要求开子 Agent 时直接开，详见全局规则。"""
 
+# 只识别命令位置，保留引号和转义，避免把参数里的分隔符当成新命令。
+QUOTED = re.compile(r"""\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'[^']*'""")
 BASH_TOKENS = re.compile(
-    r"""(?P<read>(?:\A|\n|;|\|&?|&&|\$\()[ \t]*(?:[^\s"';&|()<>`$\\]+/)?"""
-    r"""(?:grep|rg|find|cat|head|tail|ls|sed[ \t]+-n)(?=$|[\s;|&<>()]))"""
-    r"""|(?P<double>"(?:\\[\s\S]|[^"\\])*")|'[^']*'|\\[\s\S]"""
-    r"""|(?<![^\s;|&()])#[^\n]*|(?P<close>\))"""
+    r"""(?P<comment>\#[^\n]*)"""
+    r"""|(?P<doc><<(?P<tabs>-?)(?!<)[ \t]*(?P<end>'[^'\n]*'|"[^"\n]*"|\\?[^\s;&|()<>]+))"""
+    r"""|(?P<redirect><<<|[<>]&|&>>?)"""
+    r"""|(?P<sep>\$\(|[\n;|&()])"""
+    rf"""|(?P<word>(?:[^\s"'\\;&|()<>$]+|\$(?!\()|{QUOTED.pattern})+)"""
+    r"""|\S"""
 )
-DOUBLE_QUOTED_SUBSTITUTION = re.compile(r"\\[\s\S]|\$\(")
+ARITHMETIC = re.compile(r"\$\(\((?:[^()]|\([^()]*\))*\)\)")
+SUBSTITUTION = re.compile(r"\\[\s\S]|\$\(|`((?:\\[\s\S]|[^`\\])*)`")
+WRAPPER_OPTIONS = {
+    "command": (), "builtin": (), "exec": ("-a",),
+    "sudo": ("-u", "-g", "-h", "-p", "-C", "-D", "-T"),
+    "env": ("-u", "-C"), "time": ("-f", "-o"), "nice": ("-n", "--adjustment"),
+}
+
+
+def reads_at_command_position(words: list[str]) -> bool:
+    i = 0
+    while i < len(words):
+        word = words[i]
+        i += 1
+        if word == "{" or re.match(r"[a-zA-Z_]\w*=", word):
+            continue
+        name = word.rsplit("/", 1)[-1]
+        if name in WRAPPER_OPTIONS:
+            while i < len(words) and words[i].startswith("-"):
+                flag = words[i]
+                if name == "command" and flag in ("-v", "-V"):
+                    return False
+                i += 1
+                if flag == "--":
+                    break
+                if flag in WRAPPER_OPTIONS[name]:
+                    i += 1
+            continue
+        if name == "git":
+            while i < len(words) and words[i].startswith("-"):
+                flag = words[i]
+                i += 2 if flag in ("-C", "-c", "--git-dir", "--work-tree", "--namespace") else 1
+            return i < len(words) and words[i] == "grep"
+        if name == "sed":
+            return i < len(words) and words[i] == "-n"
+        return name in ("grep", "rg", "find", "cat", "head", "tail", "ls")
+    return False
+
+
+def substitution_reads(text: str) -> bool:
+    for token in SUBSTITUTION.finditer(text):
+        if token[0] == "$(" and bash_reads(text[token.end():], substitution=True):
+            return True
+        if token[1] is not None and bash_reads(token[1]):
+            return True
+    return False
 
 
 def bash_reads(command: str, *, substitution: bool = False) -> bool:
-    for match in BASH_TOKENS.finditer(command):
-        if match["read"]:
+    # 门槛按工具调用次数算。即使有多条读取命令，一次 Bash 调用最多计 1 次。
+    # 算术表达式里的移位和按位与不构成重定向或命令分隔。
+    command = ARITHMETIC.sub("0", command)
+    words = []
+    parents = []
+    pending = []
+    pos = 0
+    while match := BASH_TOKENS.search(command, pos):
+        pos = match.end()
+        if match["comment"]:
+            continue
+        if match["doc"]:
+            raw = match["end"]
+            delimiter = raw.strip("'\"").lstrip("\\")
+            pending.append((delimiter, match["tabs"], raw == delimiter))
+            continue
+        if not match["sep"]:
+            word = match[0]
+            for quoted in QUOTED.finditer(word):
+                if quoted[0].startswith('"') and substitution_reads(quoted[0][1:-1]):
+                    return True
+            words.append(word)
+            continue
+        if reads_at_command_position(words):
             return True
-        if substitution and match["close"]:
+        if match[0] in ("$(", "("):
+            parents.append(words)
+            words = []
+        elif match[0] == ")" and parents:
+            # 回到外层命令，后续参数不能当成新命令。
+            words = parents.pop()
+        elif match[0] == ")" and substitution:
             return False
-        if quoted := match["double"]:
-            if any(
-                token[0] == "$(" and bash_reads(quoted[token.end():-1], substitution=True)
-                for token in DOUBLE_QUOTED_SUBSTITUTION.finditer(quoted)
-            ):
-                return True
-    return False
+        else:
+            words.clear()
+        if match[0] == "\n":
+            # heredoc 正文只有未引用结束符时才展开命令替换。
+            for delimiter, tabs, expand in pending:
+                start = pos
+                while pos < len(command):
+                    line_start = pos
+                    end = command.find("\n", pos)
+                    if end == -1:
+                        end = len(command)
+                    line = command[pos:end]
+                    pos = end + 1
+                    if (line.lstrip("\t") if tabs else line) == delimiter:
+                        if expand and substitution_reads(command[start:line_start]):
+                            return True
+                        break
+            pending.clear()
+    return reads_at_command_position(words)
 
 
 def state_path(session_id: str) -> Path:
@@ -114,7 +203,7 @@ def context_for(payload: dict) -> str | None:
     tool = payload["tool_name"]
     inputs = payload.get("tool_input", {})
     explored = (
-        (tool == "Skill" and "explore" in inputs.get("skill", "").lower())
+        (tool == "Skill" and inputs.get("skill", "").rsplit(":", 1)[-1] == "kevin-explore")
         or (tool in ("Agent", "Task") and inputs.get("subagent_type") in ("explorer", "Explore"))
         # 已经开始改文件，说明目标已锁定，本回合不再提醒。
         or tool in ("Edit", "Write", "MultiEdit", "NotebookEdit")

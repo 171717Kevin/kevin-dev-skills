@@ -151,6 +151,39 @@ def _router_command(source: Path) -> str:
     return f'python3 "{quoted}"'
 
 
+def _python_script(parts: list[str]) -> str | None:
+    """只解析直接调用和 env 启动的 Python，不展开 shell 或执行命令。"""
+    if not parts:
+        return None
+    if parts[0] in ("env", "/usr/bin/env"):
+        parts = parts[1:]
+        for option in ("-i", "--"):
+            if parts and parts[0] == option:
+                parts = parts[1:]
+        while parts and re.fullmatch(r"[A-Za-z_]\w*=.*", parts[0]):
+            parts = parts[1:]
+        if not parts:
+            return None
+    interpreter = Path(parts[0])
+    if interpreter.is_absolute():
+        if not re.fullmatch(r"python(?:3(?:\.\d+)?)?", interpreter.name):
+            return None
+    elif not re.fullmatch(r"python3(?:\.\d+)?", parts[0]):
+        return None
+    i = 1
+    while i < len(parts) and parts[i].startswith("-"):
+        flag = parts[i]
+        i += 1
+        if flag == "--":
+            break
+        if flag in ("-X", "-W", "--check-hash-based-pycs"):
+            i += 1
+        elif not re.fullmatch(r"-[bBdEiIOPqRsSuvx]+|-[XW].+", flag):
+            # -c 和 -m 后面即使出现本仓库路径，也只是参数。
+            return None
+    return parts[i] if i == len(parts) - 1 else None
+
+
 def _is_router_command(hook: object, source: Path, command: str) -> bool:
     if not isinstance(hook, dict) or hook.get("type") != "command":
         return False
@@ -159,18 +192,14 @@ def _is_router_command(hook: object, source: Path, command: str) -> bool:
         return False
     if existing == command:
         return True
-    if "\n" in existing or "\r" in existing:
+    # 分词会丢失引号。先排除命令替换、展开和控制符，包括双引号内的内容。
+    if re.search(r"[\r\n$`();<>|&*?\[\]{}#~]", existing):
         return False
     try:
-        parts = shlex.split(existing)
-        if not parts:
+        target = _python_script(shlex.split(existing))
+        if not target:
             return False
-        if len(parts) > 1 and not (
-            re.fullmatch(r"python(?:\d+(?:\.\d+)?)?(?:\.exe)?", Path(parts[0]).name)
-            and all(re.fullmatch(r"-[BEIsSuq]+", flag) for flag in parts[1:-1])
-        ):
-            return False
-        script = Path(parts[-1]).expanduser()
+        script = Path(target)
         # Claude Code 在项目目录执行 hook，相对路径的目标随会话而变。
         return script.is_absolute() and script.resolve() == source.resolve()
     except (OSError, RuntimeError, ValueError):

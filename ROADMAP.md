@@ -23,6 +23,7 @@
 
 ## 暂不需要
 
+- Codex 主 Agent 使用的探索子 Agent 模型有意固定在 `kevin/overrides.md` 第 5 节，不读 `config.toml`。模型过期时只改那一处。
 - superpowers：已停用（见下面「停用与恢复」）。真正丢掉的只有进度账本，已用覆盖规则补上。
 - `codex mcp-server`：OpenAI 已移除这个命令。
 - oil-research：和 kevin-prior-art-research 重叠，覆盖规则第 1 节已写好遇到它时改用谁。

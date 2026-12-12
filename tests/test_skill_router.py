@@ -44,6 +44,8 @@ class SkillRouterTest(unittest.TestCase):
         context = self.context(self.event("SessionStart"), "SessionStart")
         self.assertIn("Skill 工具", context)
         self.assertIn("全局规则", context)
+        self.assertIn("纯问答", context)
+        self.assertIn("单文件极小改动", context)
         self.assertLessEqual(len(context.splitlines()), 15)
 
     def test_closed_output_pipe_exits_silently(self) -> None:
@@ -76,6 +78,9 @@ class SkillRouterTest(unittest.TestCase):
     def test_exploration_via_skill_or_agent_suppresses_reminders(self) -> None:
         for index, (tool, inputs) in enumerate((
             ("Skill", {"skill": "kevin-explore"}),
+            ("Skill", {"skill": "plugin:kevin-explore"}),
+            ("MultiEdit", {}),
+            ("NotebookEdit", {}),
             ("Agent", {"subagent_type": "explorer"}),
             ("Task", {"subagent_type": "Explore"}),
             ("Edit", {"file_path": "a.py"}),
@@ -86,6 +91,50 @@ class SkillRouterTest(unittest.TestCase):
                 self.assertEqual(self.use_tool(tool, session=session, **inputs), "")
                 for _ in range(10):
                     self.assertEqual(self.use_tool(session=session), "")
+
+    @unittest.skipUnless(Path("/usr/bin/python3").is_file(), "没有系统 Python")
+    def test_system_python_runs_hook(self) -> None:
+        proc = subprocess.run(
+            ["/usr/bin/python3", str(SCRIPT)], env=self.env, capture_output=True,
+            input='{"hook_event_name":"SessionStart","session_id":"system"}', text=True, timeout=5,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("Skill 工具", self.context(proc.stdout, "SessionStart"))
+
+    def test_other_skills_do_not_suppress(self) -> None:
+        for skill in ("other:explore-data", "kevin-plan", "kevin-explore-more", "xkevin-explore", "Kevin-Explore"):
+            self.assertEqual(self.use_tool("Skill", skill=skill), "")
+        for _ in range(3):
+            self.assertEqual(self.use_tool(), "")
+        self.assertIn("4 次", self.use_tool())
+
+    def test_bash_command_positions_and_one_count_per_call(self) -> None:
+        for command in (
+            "echo $(printf x) rg", "echo LC_ALL=C rg", "echo command cat", "echo git grep", "command -v rg",
+            "sudo echo cat", "env A=rg echo cat", "echo '& cat f'", "echo foo >& cat",
+            "echo '(cat f)'", "echo '{ cat f; }'", "git status grep", "nice echo rg",
+            "python <<'END'\ncat f; rg x\nEND", "true <<'EOF'\n$(rg x)\nEOF",
+            'true <<"EOF"\n`cat f` $(rg x)\nEOF', "true <<EOF\n\\$(rg x)\nEOF",
+            "echo $((1 & cat))", "git -C grep status", "git -c foo=grep status",
+            'true <<"X" <<Y\ngrep a\nX\ncat file\nY',
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.use_tool("Bash", command=command), "")
+                self.assertFalse(self.state_dir.exists())
+        for count, command in enumerate((
+            "LC_ALL=C rg x", "A='two words' B=1 /bin/cat f", "(cat f)", "{ cat f; }",
+            "command rg x", "builtin cat f", "exec cat f", "sudo -u root cat f",
+            "env LC_ALL=C rg x", "time -p rg x", "nice -n 5 cat f", "git grep x",
+            "true & cat f", "cat a | grep x; rg y && ls", "true <<EOF\ntext\nEOF\nls",
+            "cat <<EOF\nrg x\nEOF", "sudo env X=1 command /bin/cat f",
+            "true <<-EOF\n\t$(rg x)\n\tEOF", "true <<EOF\n`cat f`\nEOF",
+            "true <<EOF\n$(\nrg x\n)\nEOF", "echo $((1 << 2))\ncat f",
+            "git -C . grep x", "git --no-pager -c color.ui=false grep x",
+        ), 1):
+            self.use_tool("Bash", command=command)
+            state = next(self.state_dir.glob("*.json"), None)
+            self.assertIsNotNone(state, command)
+            self.assertEqual(json.loads(state.read_bytes())["reads"], count, command)
 
     def test_prompt_resets_count_and_exploration(self) -> None:
         for _ in range(3):
@@ -156,3 +205,7 @@ class SkillRouterTest(unittest.TestCase):
         self.assertEqual(self.event("Unknown"), "")
         self.state_dir.write_text("不是目录", encoding="utf-8")
         self.assertEqual(self.use_tool(), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,7 +11,8 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import links
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import links  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "links.py"
@@ -132,6 +133,23 @@ class LinksScriptTest(unittest.TestCase):
         self.assertEqual(settings.read_bytes(), disabled)
         self.assertEqual(sorted(settings.parent.glob("settings.json.bak-*")), backups)
 
+    def test_router_repairs_interpreter_prefixes(self) -> None:
+        source = REPO_ROOT / "kevin/hooks/skill_router.py"
+        for command in (
+            f'python3 "{source}"', f'python3.12 "{source}"', f'/usr/bin/env python3 "{source}"',
+            f'/usr/bin/python3 -u -O "{source}"', f'python3 -X utf8 -B "{source}"',
+            f'env python3.9 -OO -Xutf8 -W ignore "{source}"', f'env -i python3 "{source}"',
+            f'env -- python3 "{source}"', f'/usr/bin/env -i -- A=1 B=2 python3 "{source}"',
+        ):
+            with self.subTest(command=command):
+                old = {"type": "command", "command": command}
+                settings = {"hooks": {"PostToolUse": [{"matcher": "Read", "hooks": [old]}]}}
+                links._merge_router_hooks(settings, source, install=True)
+                self.assertEqual(settings["hooks"]["PostToolUse"], [{
+                    "matcher": "Read|Grep|Glob|Bash|Skill|Agent|Task|Edit|Write|MultiEdit|NotebookEdit",
+                    "hooks": [{"type": "command", "command": f'python3 "{source}"'}],
+                }])
+
     def test_router_same_filename_in_foreign_commands_is_preserved(self) -> None:
         settings = self.home / ".claude/settings.json"
         settings.parent.mkdir()
@@ -139,12 +157,25 @@ class LinksScriptTest(unittest.TestCase):
             {"type": "command", "command": 'python3 "/different checkout/skill_router.py"'},
             {"type": "command", "command": f'echo "{REPO_ROOT / "kevin/hooks/skill_router.py"}"'},
         ]
+        source = REPO_ROOT / "kevin/hooks/skill_router.py"
+        for suffix in (' --verbose', ' "$(echo external)"', ' "`echo external`"', ' | cat',
+                       ' > out', '; true', ' && echo external', ' || true', ' &'):
+            other.append({"type": "command", "command": f'python3 "{source}"{suffix}'})
+        for prefix in ('env A="$(echo external)" python3', 'python3 -X "`echo external`"',
+                       './python3', '/other/env python3', 'python2', ''):
+            other.append({"type": "command", "command": f'{prefix} "{source}"'})
+        for prefix in ("sh -c", "bash -lc", "python3 -c", "python3 -m", "python3 -X",
+                       "python3 other.py", "/usr/bin/env python3 /other/skill_router.py"):
+            other.append({"type": "command", "command": f'{prefix} "{source}"'})
+        other.append({"type": "command", "command": f"bash -lc 'python3 {source}'"})
         original = {"hooks": {"PostToolUse": [{"matcher": "Read", "hooks": other}]}}
         settings.write_text(json.dumps(original), encoding="utf-8")
         status = self.run_links("status", "skill-router")
         self.assertEqual(status.returncode, 1)
         self.assertIn("未安装", status.stdout)
         self.assertEqual(self.run_links("install", "skill-router", "--apply").returncode, 0)
+        installed = json.loads(settings.read_text(encoding="utf-8"))
+        self.assertIn(original["hooks"]["PostToolUse"][0], installed["hooks"]["PostToolUse"])
         self.assertEqual(self.run_links("disable", "skill-router", "--apply").returncode, 0)
         self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), original)
 

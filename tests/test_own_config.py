@@ -97,6 +97,7 @@ class RoutingAndManifestTest(unittest.TestCase):
     def test_routing_table_names_are_in_link_manifest(self) -> None:
         text = (REPO_ROOT / "kevin" / "global-rules.md").read_text(encoding="utf-8")
         routed = table_column(text, "## 用哪个 skill", 1)
+        self.assertIn("kevin-refactor", routed)
         self.assertGreaterEqual(len(routed), 5)
         installed = self.skill_entries()
         for name in routed:
@@ -133,6 +134,17 @@ class RoutingAndManifestTest(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertTrue((source / "SKILL.md").is_file())
                 self.assertEqual(frontmatter(source / "SKILL.md").get("name"), name)
+
+    def test_installed_kevin_descriptions(self) -> None:
+        for name, entries in self.skill_entries().items():
+            if not name.startswith("kevin-"):
+                continue
+            with self.subTest(skill=name):
+                description = frontmatter(LINKS.source_path(entries[0]) / "SKILL.md")["description"]
+                self.assertLessEqual(len(description), 320)
+                if name == "kevin-product-build-workflow":
+                    for phrase in ("帮我做一个…", "复盘", "拆版本", "MVP怎么做", "重新审视这个项目", "版本规划", "分阶段实现"):
+                        self.assertIn(phrase, description)
 
     def test_other_repo_sources_exist(self) -> None:
         for entry in LINKS.ENTRIES:

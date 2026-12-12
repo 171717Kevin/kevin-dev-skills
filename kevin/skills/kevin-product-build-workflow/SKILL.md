@@ -1,6 +1,6 @@
 ---
 name: kevin-product-build-workflow
-description: "Gated product workflow (problem → prior art → requirements → UI → tech plan → build → verify). Use when starting a new site, web app or AI tool ('帮我做一个…'), re-reviewing a half-built one ('复盘这个项目'), or splitting an idea into versions ('拆版本/MVP怎么做'). Not for features or bugs in existing projects (kevin-plan)."
+description: "Gated product workflow from problem and prior art through requirements, UI, planning, build and verification. Use for new sites, apps or AI tools (帮我做一个…), project reviews (复盘这个项目、重新审视这个项目) and release planning (拆版本、MVP怎么做、版本规划、分阶段实现). For existing features or fixes use kevin-plan."
 ---
 
 # 产品开发工作流（独立开发者版）

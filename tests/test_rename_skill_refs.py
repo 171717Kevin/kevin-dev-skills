@@ -86,6 +86,35 @@ class RenameSkillRefsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(path.read_text(), protected + "[kevin-plan](oil-plan) 用 kevin-explore.\n")
 
+    def test_nested_lists_and_reference_destinations(self) -> None:
+        protected = (
+            "skills/oil-plan/ oil-explore/scripts/ skills/oil-plan/oil-refactor/\n"
+            "[x]: oil-plan/oil-refactor\n[y]:\n  oil-plan\n[z]: \n  <oil-explore>\n"
+        )
+        protected += "[a\\]b]: oil-plan\n"
+        name = "skills/oil-plan/references/a/b/names.md"
+        ambiguous = (
+            "oil-plan/oil-refactor oil-plan/kevin-plan kevin-plan/oil-explore",
+            "> [x]: oil-plan/oil-refactor", "- [x]: oil-plan", "cd oil-plan/oil-refactor",
+            "[oil-plan][] 和 [oil-plan]", "[oil-plan]: target", "1. [x]: oil-refactor",
+            "cd oil-plan", 'cd "oil-plan"', "[入口][oil-plan docs]", "[oil-plan docs]: ./guide.md",
+        )
+        original = protected + "\n".join(ambiguous) + "\n"
+        path = self.fixture(name, original)
+        for args, code in (([], 0), (["--check"], 2)):
+            result = self.run_rename(*args)
+            self.assertEqual(result.returncode, code, result.stderr)
+            self.assertIn("需人工确认", result.stdout)
+            for number, line in enumerate(ambiguous, len(protected.splitlines()) + 1):
+                self.assertIn(f"{name}:{number}: {line}", result.stdout)
+        self.assertEqual(self.run_rename("--apply").returncode, 0)
+        self.assertEqual(path.read_text(), original)
+        path.write_text(original + "调用 oil-plan。\n")
+        self.assertEqual(self.run_rename("--check").returncode, 1)
+        self.assertEqual(self.run_rename("--apply").returncode, 0)
+        self.assertEqual(path.read_text(), original + "调用 kevin-plan。\n")
+        self.assertEqual(self.run_rename("--check").returncode, 2)
+
     def test_skips_readmes_scripts_tests_other_skills_and_symlinks(self) -> None:
         old = "oil-plan\n"
         untouched = [
@@ -94,7 +123,7 @@ class RenameSkillRefsTest(unittest.TestCase):
                 "kevin/overrides.md",
                 "skills/oil-plan/README.md",
                 "skills/oil-plan/references/README.zh-CN.md",
-                "skills/oil-plan/references/nested/extra.md",
+                "skills/oil-plan/references/nested/README.extra.md",
                 "skills/oil-plan/scripts/notes.md",
                 "skills/oil-plan/tests/fixtures.md",
                 "skills/oil-research/SKILL.md",
@@ -110,3 +139,23 @@ class RenameSkillRefsTest(unittest.TestCase):
         for path in untouched:
             with self.subTest(path=path):
                 self.assertEqual(path.read_text(), old)
+
+    def test_verify_repo_rejects_both_kinds_of_findings(self) -> None:
+        verify = self.script.with_name("verify_repo.py")
+        shutil.copyfile(SCRIPT.with_name(verify.name), verify)
+        for skill in ("explore", "research", "plan", "delegate", "code-review", "govern", "bug-fix", "refactor"):
+            self.fixture(f"skills/oil-{skill}/SKILL.md", "")
+        for content, reason in (("oil-plan", "待自动改"), ("[oil-plan][]", "需人工确认")):
+            with self.subTest(content=content):
+                self.fixture("skills/oil-plan/SKILL.md", content)
+                result = subprocess.run(
+                    [sys.executable, str(verify)], env={**os.environ, "HOME": str(self.home)},
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(reason, result.stderr)
+                self.assertIn("CHECKS FAILED", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
