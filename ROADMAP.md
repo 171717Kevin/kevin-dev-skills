@@ -5,7 +5,7 @@
 ## 优先做
 
 - [ ] **第一次真实派活时选角色**：kevin-delegate 的 review、critique、diagnose、implement 四个角色还没选过 Agent，第一次用到时会问一次。打算：implement、review、critique 交给 codex；diagnose 两路用 codex 和 host（Claude 自己开全新子 Agent）。
-- [ ] **在真实任务里检查 explorer**：确认它真的跑在 Haiku 上（看运行记录，不信自报），步数够不够用。
+- [ ] **在真实任务里检查 explorer**：核对运行记录里的模型和 `kevin/agents/explorer.md` 是否一致（不信自报），步数够不够用。
 
 ## 之后再说
 
@@ -29,13 +29,28 @@
 - oil-research：和 kevin-prior-art-research 重叠，覆盖规则第 1 节已写好遇到它时改用谁。
 - 装 skill 不分项目阶段：链接一装，所有项目立刻都能用，所以只看它现在有没有用、会不会和已装的抢活，不用等某个项目开发完。
 
+## 经验教训（2026-12-12 skill 不被调用的排查）
+
+- **改名时正文里留着旧名，模型找不到对应的 skill 就会自己动手。** 每次同步上游后都跑 `scripts/rename_skill_refs.py` 清掉旧引用，再跑 `scripts/verify_repo.py` 检查有没有漏网的。
+- **模型开头按描述挑 skill，干到一半不会主动回头看。** superpowers 靠 `SessionStart` 注入规则，我们用 `skill-router` hook 在会话开始时注入规则，摸底达到门槛时再提醒。
+- **宿主说「除非用户要求，否则别开子 Agent」，就会压过 skill 里的要求。** 在全局规则里写明，kevin 系列要求开子 Agent 时就算用户已授权。
+- **同一件事的门槛数字对不上，模型会挑省事的那条。** 摸底门槛写在全局规则里，其他 skill 引用它，hook 按同一口径计数。
+- **`description` 决定 skill 能不能被选中，kevin-delegate 原来写「明确要求才用」，和长期规则里「默认交给 Codex」打架。** 改描述时对照长期规则，缩短时保留触发词，用测试守住。
+- **具体值抄一遍就多一处会过期。** 规则里只写去哪里查模型名、推理强度和数量。
+- **同类工具太多会抢活。** 清掉和 kevin 系列重叠的 skill 和插件，关不掉的内置命令就在全局规则里点名让路。
+- **配置看不出实际跑了什么。** 怀疑跑错模型时，先查会话记录里的 `model` 字段再下结论。
+- **独立复审能发现自己漏掉的问题。** L2 及以上派发前先让独立 Agent 挑方案的刺，改完再请独立 Agent 复审。
+- **外部 Agent 说「通过」不算验收。** 主 Agent 要亲自跑约好的测试，看结果和退出码。
+- **同一个问题返工两轮还不过，就停下来换设计。** 拿不准的地方只报告，别自动改。
+- **不用让用户来回粘贴。** 需要 Codex 审查或返工时，主 Agent 直接用 kevin-delegate 调用。
+
 ## 已完成
 
 - [x] fork 并设置 upstream；gh 默认仓库改为 171717Kevin/kevin-dev-skills（2026-12-11）
 - [x] 对比调研报告：`docs/research/2026-12-11-改造前对比调研.md`（2026-12-11）
-- [x] 5 个 skill 改名 kevin-，加公共覆盖规则 `kevin/overrides.md`，重写 README（2026-12-12）
+- [x] 首批 5 个 skill 改名 kevin-，加公共覆盖规则 `kevin/overrides.md`，重写 README（2026-12-12）
 - [x] 把 product-build-workflow、prior-art-research 收进仓库并改名 kevin-，阶段 4–6 交给 kevin-plan（2026-12-12）
-- [x] 用链接安装 7 个 skill 到 Claude 和 Codex，加 explorer 子 Agent，配置 kevin-delegate（2026-12-12）
+- [x] 最初用链接安装 7 个 skill 到 Claude 和 Codex，加 explorer 子 Agent，配置 kevin-delegate（2026-12-12）
 - [x] 全局路由表和「先拿证据再说完成」：`kevin/global-rules.md`（2026-12-12）
 - [x] 停用 claude.ai 上同步的旧版 product-build-workflow、prior-art-research（2026-12-12）
 - [x] 删除 `~/.agents/skills` 里指向旧位置的两条失效链接（2026-12-12）
@@ -44,12 +59,12 @@
 - [x] oil-research 的查证规则（信源分级、时效、置信度、链接和日期）摘进 kevin-prior-art-research；另借鉴 Spec Kit、superpowers、BMAD 等的做法，调研报告：`docs/research/2026-12-12-两个自写skill的同类参考.md`（2026-12-12）
 - [x] kevin-delegate 续接 Codex 会话时保留模型和推理强度（2026-12-12）
 - [x] 安装、停用、核对链接改用 `scripts/links.py`，ROADMAP 的表由它生成（2026-12-12）
-- [x] 把 `kevin-refactor` 和 Claude Code 的 `skill-router` 加入安装清单。
+- [x] 把 `kevin-refactor` 和 Claude Code 的 `skill-router` 加入安装清单，现有 8 个 kevin skill（2026-12-12）
 - [x] 「用简体中文回复」「先查后做」并进 `kevin/global-rules.md`，Codex 和 Claude 共用；`~/.claude/CLAUDE.md` 只剩引用那一行（改前备份为同目录的 `CLAUDE.md.bak-20261212-135457`）（2026-12-12）
 - [x] 自写的 version-planner 并进 kevin-product-build-workflow（`references/version-planning.md`）；原目录挪到备份目录，删掉了 `~/.agents/skills/version-planner` 这条指向它的链接（2026-12-12）
 - [x] 本仓库装了 pre-push 钩子（`.git/hooks/pre-push` → `scripts/prepush_check.py`，只在本机）（2026-12-12）
 - [x] 修好本机装了 opencode 时必然失败的 3 条 kevin-delegate 测试；新增自写 skill、路由表和链接清单的一致性检查（`tests/test_own_config.py`）；推送前检查改成脚本 `scripts/prepush_check.py`（2026-12-12）
-- [x] 覆盖规则第 5 节按角色写明模型和推理强度：派给 Codex 的跟随 Codex 默认（不传 `--model`、`--effort`，目前 gpt-6.2-sol、high）；Codex 当主 Agent 时摸底用 gpt-6-luna、medium；Claude 侧 explorer 仍用 Haiku（2026-12-12）
+- [x] 按角色约定模型和推理强度，具体设置和查询位置见 `kevin/overrides.md` 第 5 节（2026-12-12）
 
 ---
 
@@ -61,12 +76,25 @@
 cd ~/Projects/kevin-dev-skills
 git fetch upstream
 git merge upstream/main
+```
+
+每次合并后，先预览正文里的旧 Skill 名，再写入能确定的替换，最后检查还有哪些引用没处理。
+
+```sh
+python3 scripts/rename_skill_refs.py
+python3 scripts/rename_skill_refs.py --apply
+python3 scripts/rename_skill_refs.py --check
+```
+
+`--check` 只检查，不写文件。退出码 `1` 表示还有可自动改的引用，`2` 表示只剩需人工确认的引用，`0` 表示检查通过。处理提示后再跑一次 `--check`，通过后运行仓库自检。
+
+```sh
 python3 scripts/verify_repo.py
 ```
 
 - 两份 README 合并时自动保留我的版本（`.gitattributes` + `git config merge.ours.driver true`；新克隆的仓库要重新运行一次这条 config）。
-- 可能冲突的地方：5 个改名 skill 的 `SKILL.md` 第 2 行（`name`）和标题下那一行「先读覆盖规则」；`tests/test_collection.py` 里的 `RENAMED_SKILLS`。冲突时保留我的改动，再合入作者的其他改动。
-- 作者新增 skill 时：`tests/test_collection.py` 会要求两份 README 提到新名字，在 README 表格里加一行即可。
+- 可能冲突的地方：6 个改名 skill 的 `SKILL.md` 第 2 行（`name`）、`description`、正文里的 skill 引用和标题下那一行「先读覆盖规则」；`tests/test_collection.py` 里的 `RENAMED_SKILLS`。冲突时保留我的改动，再合入作者的其他改动。
+- 作者新增 skill 时，核对 `tests/test_collection.py` 和 `scripts/verify_repo.py` 的 `EXPECTED_SKILLS`。两份 README 都要提到上游目录名，装了的才列进 Skill 表。
 - 我改过 `skills/oil-delegate/tests/test_delegate.py` 的 `run_cli`（模拟没装某个 CLI 时，同时从 PATH 去掉真实程序所在目录），合并时如果冲突，保留这段。原作者修了同一个问题时，改用他的版本。
 
 ## 推送前检查

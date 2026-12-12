@@ -43,7 +43,7 @@ python3 scripts/links.py status
 The optional host setup below is in the same manifest, for example `python3 scripts/links.py install explorer --apply`. Running `install` without names installs all 24 entries. Use `disable` to turn entries off; [ROADMAP.md](ROADMAP.md) lists them all.
 
 - **Claude Code.** Link [`kevin/agents/explorer.md`](kevin/agents/explorer.md) to `~/.claude/agents/explorer.md` for read-only code exploration (`explorer`). Add `@~/Projects/kevin-dev-skills/kevin/global-rules.md` to the end of `~/.claude/CLAUDE.md` to load the shared routing rules (`global-rules --host claude`; the script backs up the file first).
-- **Claude Code skill router.** Run `python3 scripts/links.py install skill-router --apply` to enable reminders at session start and during tool use. Changes to `~/.claude/settings.json` are backed up automatically.
+- **Optional Claude Code hook.** Run `python3 scripts/links.py install skill-router --apply`. The hook injects routing rules at session start and reminds the agent on the fourth read or search in a turn (and again on the tenth) if it hasn't used `kevin-explore` or an explorer agent. Editing a file stops reminders for the rest of that turn. The script backs up an existing `~/.claude/settings.json` before changing it and manages only its own hook entries. To disable it, run `python3 scripts/links.py disable skill-router --apply`.
 - **Codex.** For a fresh setup, link [`kevin/global-rules.md`](kevin/global-rules.md) to `~/.codex/AGENTS.md`. If the file already contains your own instructions, the script reports a conflict instead of overwriting it; keep them and add the rules manually.
 - **Separate tools.** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) and [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) are installed in both hosts from their own upstream checkouts. Clone them into `~/Projects` first; the script prints the clone command when one is missing.
 
@@ -60,6 +60,8 @@ Before delivery, review the changes with kevin-code-review and show me the check
 [`kevin/overrides.md`](kevin/overrides.md) defines which skill to use when several apply, who gets each task, which actions need confirmation, and how to track longer tasks. The current user's explicit request takes priority, followed by the overrides, project conventions, and upstream skill defaults.
 
 ## Maintenance
+
+Starting with v0.1.0, this repository uses Git tags and [GitHub Releases](https://github.com/171717Kevin/kevin-dev-skills/releases) to track versions and publish release notes. Each skill tracks its own version in `metadata.version`.
 
 <details>
 <summary>Verify the repository and sync upstream</summary>
@@ -81,6 +83,19 @@ git remote add upstream https://github.com/oil-oil/oil-dev-skills.git
 git config merge.ours.driver true
 git fetch upstream
 git merge upstream/main
+```
+
+Preview old skill references after each merge, apply the unambiguous replacements, then check what remains.
+
+```sh
+python3 scripts/rename_skill_refs.py
+python3 scripts/rename_skill_refs.py --apply
+python3 scripts/rename_skill_refs.py --check
+```
+
+`--check` is read-only. Exit code `1` means automatic replacements remain, `2` means only manual review remains, and `0` means the check passed. Resolve any flagged references, rerun `--check`, then verify the repository.
+
+```sh
 python3 scripts/verify_repo.py
 ```
 

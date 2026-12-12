@@ -43,7 +43,7 @@ python3 scripts/links.py status
 下面的额外配置也在同一份清单里，可以按需启用，例如 `python3 scripts/links.py install explorer --apply`。不带名字运行 `install` 会装全部 24 项。停用用 `disable`，完整列表见 [ROADMAP.md](ROADMAP.md)。
 
 - **Claude Code。** 把 [`kevin/agents/explorer.md`](kevin/agents/explorer.md) 链接到 `~/.claude/agents/explorer.md`，用于只读摸底（`explorer`）。在 `~/.claude/CLAUDE.md` 末尾追加 `@~/Projects/kevin-dev-skills/kevin/global-rules.md`，加载共用的任务路由规则（`global-rules --host claude`，改文件前自动备份）。
-- **Claude Code Skill 路由提醒。** 运行 `python3 scripts/links.py install skill-router --apply`，开启会话启动和工具使用过程中的提醒。修改 `~/.claude/settings.json` 前会自动备份。
+- **Claude Code 提醒 hook（可选）。** 运行 `python3 scripts/links.py install skill-router --apply` 启用。会话开始时注入路由规则，一个回合里读文件和搜索合计满 4 次还没调用 `kevin-explore` 或探索子 Agent 就提醒，满 10 次再提醒一次。改过文件后，本回合不再提醒。脚本修改已有的 `~/.claude/settings.json` 前会先备份，只管理自己的 hook 条目。运行 `python3 scripts/links.py disable skill-router --apply` 关闭。
 - **Codex。** 首次配置时，把 [`kevin/global-rules.md`](kevin/global-rules.md) 链接到 `~/.codex/AGENTS.md`。如果文件已有自己的指令，脚本会报冲突而不覆盖，这时保留这些指令，再把规则手动加进去。
 - **独立工具。** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) 和 [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) 都从各自的上游仓库安装到两个宿主。先克隆到 `~/Projects`，缺少时脚本会给出克隆命令。
 
@@ -61,10 +61,12 @@ python3 scripts/links.py status
 
 ## 维护
 
+从 v0.1.0 起，仓库用 Git 标签和 [GitHub Releases](https://github.com/171717Kevin/kevin-dev-skills/releases) 记录版本，更新说明见 Releases 页面。每个 Skill 的 `metadata.version` 单独计。
+
 <details>
 <summary>验证仓库与同步上游</summary>
 
-来自上游的 Skill 在 `skills/oil-*` 下沿用原目录名，方便同步。`oil-research` 和 `oil-govern` 一并保留在仓库中，安装脚本只链接上表中的 Skill。
+来自上游的 Skill 在 `skills/oil-*` 下沿用原目录名，方便同步。`oil-research` 和 `oil-govern` 一并保留在仓库中，安装脚本不链接这两个 Skill。
 
 在仓库目录运行验证：
 
@@ -81,6 +83,19 @@ git remote add upstream https://github.com/oil-oil/oil-dev-skills.git
 git config merge.ours.driver true
 git fetch upstream
 git merge upstream/main
+```
+
+每次合并后，先预览正文里的旧 Skill 名，再写入能确定的替换，最后检查还有哪些引用没处理。
+
+```sh
+python3 scripts/rename_skill_refs.py
+python3 scripts/rename_skill_refs.py --apply
+python3 scripts/rename_skill_refs.py --check
+```
+
+`--check` 只检查，不写文件。退出码 `1` 表示还有可自动改的引用，`2` 表示只剩需人工确认的引用，`0` 表示检查通过。处理提示后再跑一次 `--check`，通过后运行仓库自检。
+
+```sh
 python3 scripts/verify_repo.py
 ```
 
