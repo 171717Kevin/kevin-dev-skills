@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">kevin-dev-skills</title>
+  <desc id="desc">前期产品调研把直接竞品、间接方案、平台已有功能和用户当前做法放在同一张图上对比。</desc>
+  <rect width="1200" height="430" rx="18" fill="#191931"/>
+  <path d="M63 55h1074M663 81v292" fill="none" stroke="#4B4571" stroke-width="2"/>
+  <path d="M63 55h78" fill="none" stroke="#F5D288" stroke-width="4"/>
+  <text x="62" y="118" fill="#C5BDEA" font-family="Menlo,Consolas,monospace" font-size="31">kevin-dev-skills</text>
+  <text x="57" y="221" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="92" font-weight="700">先找对产品</text>
+  <text x="57" y="314" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="92" font-weight="700">再写需求</text>
+  <text x="63" y="370" fill="#C5BDEA" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">从同类调研找到值得做的方向</text>
+  <g id="product-landscape">
+    <text x="723" y="110" fill="#F5D288" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="35" font-weight="700">竞品地图</text>
+    <path d="M727 245C760 245 774 147 815 147h20 M727 245C760 245 774 214 815 214h20 M727 245C760 245 774 281 815 281h20 M727 245C760 245 774 348 815 348h20" fill="none" stroke="#A393E9" stroke-width="3"/>
+    <circle cx="727" cy="245" r="12" fill="#F5D288" stroke="#191931" stroke-width="5"/>
+    <circle cx="836" cy="147" r="5" fill="#F5D288"/>
+    <text x="860" y="159" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="32">直接竞品</text>
+    <circle cx="836" cy="214" r="5" fill="#F5D288"/>
+    <text x="860" y="226" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="32">间接方案</text>
+    <circle cx="836" cy="281" r="5" fill="#F5D288"/>
+    <text x="860" y="293" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="32">平台已有功能</text>
+    <circle cx="836" cy="348" r="5" fill="#F5D288"/>
+    <text x="860" y="360" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="32">用户当前做法</text>
+  </g>
+</svg>

@@ -1,80 +1,106 @@
-English · [中文](README.zh-CN.md)
+English · [简体中文](README.zh-CN.md)
 
 # kevin-dev-skills
 
-A set of development-workflow skills for AI coding agents (Claude Code, Codex and any `SKILL.md`-compatible agent): map the repository first, plan in proportion to the task, hand implementation and independent review to a sub-agent such as Codex, find the root cause before fixing a bug, and review by risk before shipping.
+Development skills for Claude Code and Codex. Pick a skill when you need to start a product, plan a feature, investigate a bug, or review a change.
 
-This is my personal edition, set up for "Claude Code as the main agent, Codex as the sub-agent". It keeps the original workflows, scripts and tests, and adds a layer of my own rules:
+<p align="center">
+  <img src="./assets/readme/kevin-hero.svg" width="100%" alt="Product discovery maps direct competitors, indirect alternatives, platform features, and existing workarounds before drafting requirements.">
+</p>
 
-- [`kevin/overrides.md`](kevin/overrides.md): rules that take priority over everything else in the skills — name mapping, which skill wins when several match, safety rules for delegation, who gets which task, and a progress log for long tasks.
+## Skills
 
-## What is installed
-
-Folder names stay unchanged so upstream updates still merge cleanly; only the five skills I use are renamed.
-
-| Name | Original | What it does | Status |
-| --- | --- | --- | --- |
-| kevin-explore | [`oil-explore`](skills/oil-explore/SKILL.md) | Read-only map of the repo: where things are, call paths, reusable pieces, test commands | Installed |
-| kevin-plan | [`oil-plan`](skills/oil-plan/SKILL.md) | Plans sized to the task, independent critique, contract-based delegation, acceptance and merge | Installed |
-| kevin-delegate | [`oil-delegate`](skills/oil-delegate/SKILL.md) | Hands a task to an external CLI agent such as Codex and brings the result back | Installed |
-| kevin-bug-fix | [`oil-bug-fix`](skills/oil-bug-fix/SKILL.md) | Bugs with unknown causes: reproduce, find the root cause, fix at the source, sweep for the same pattern | Installed |
-| kevin-code-review | [`oil-code-review`](skills/oil-code-review/SKILL.md) | Risk-tiered review before delivery: scope check, real test runs, independent reviewer for risky changes | Installed |
-| — | [`oil-research`](skills/oil-research/SKILL.md) | In-depth web research | Not installed |
-| — | [`oil-refactor`](skills/oil-refactor/SKILL.md) | Behavior-preserving refactors | Not installed |
-| — | [`oil-govern`](skills/oil-govern/SKILL.md) | Long-term project governance, branch board | Not installed |
-
-Two more are my own, kept in `kevin/skills/`:
-
-| Name | What it does |
+| Skill | When to use it |
 | --- | --- |
-| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | New projects from zero: problem → prior art → requirements → UI design, then hand over to kevin-plan |
-| [kevin-prior-art-research](kevin/skills/kevin-prior-art-research/SKILL.md) | Prior-art research: competitors and open-source references |
+| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | Start a product or reassess a partly built one. Clarify the problem, requirements, and interface, then hand technical planning to `kevin-plan`. |
+| [kevin-prior-art-research](kevin/skills/kevin-prior-art-research/SKILL.md) | Find comparable products, open-source projects, or reference implementations, with sources and dates. |
+| [kevin-explore](skills/oil-explore/SKILL.md) | Map an unfamiliar codebase and find call paths, reusable code, and test commands. |
+| [kevin-plan](skills/oil-plan/SKILL.md) | Plan a change in an existing project, agree on its scope, and define how to verify it. |
+| [kevin-delegate](skills/oil-delegate/SKILL.md) | Hand a scoped task to an external CLI agent such as Codex and bring the result back to the current session. |
+| [kevin-bug-fix](skills/oil-bug-fix/SKILL.md) | Reproduce a bug with an unknown cause, find its source, and check for similar cases. |
+| [kevin-code-review](skills/oil-code-review/SKILL.md) | Check the diff against scope and verify the evidence before delivery. Use an independent reviewer for high-risk changes. |
+
+<p align="center">
+  <img src="./assets/readme/kevin-workflow.svg" width="100%" alt="A standard new-product workflow. Define users, pain points, constraints, and scope in BRIEF.md. In LANDSCAPE.md, compare alternatives, check links, dates, and evidence strength, then decide whether to proceed, pivot, fork, or stop. If proceeding, define priorities, scenarios, and acceptance criteria in SPEC.md. Use DESIGN.md for flows, wireframes, components, and page states before technical planning.">
+</p>
 
 ## Install
 
-Instead of `npx skills add`, link each skill folder (updating the repo updates the skill):
+The seven skills are symlinked into Claude Code and Codex, so updating the checkout updates the linked skills. The helper scripts require Python 3.10+ and Git. `kevin-delegate` also needs an installed and signed-in external CLI agent, such as Codex.
+
+For a fresh checkout, clone the fork first. If you already have a checkout at this location, start at `repo_dir=...`.
 
 ```sh
-cd ~/Projects
-git clone https://github.com/171717Kevin/kevin-dev-skills.git
-for s in explore plan delegate bug-fix code-review; do
-  ln -s ~/Projects/kevin-dev-skills/skills/oil-$s ~/.claude/skills/kevin-$s
-  ln -s ~/Projects/kevin-dev-skills/skills/oil-$s ~/.codex/skills/kevin-$s
+mkdir -p "$HOME/Projects"
+git clone https://github.com/171717Kevin/kevin-dev-skills.git "$HOME/Projects/kevin-dev-skills"
+
+repo_dir="$HOME/Projects/kevin-dev-skills"
+for skill_dir in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+  mkdir -p "$skill_dir"
+  for skill in explore plan delegate bug-fix code-review product-build-workflow prior-art-research; do
+    destination="$skill_dir/kevin-$skill"
+    if [ -e "$destination" ] || [ -L "$destination" ]; then
+      printf 'Already exists: %s\n' "$destination"
+      continue
+    fi
+    case "$skill" in
+      product-build-workflow|prior-art-research) source="$repo_dir/kevin/skills/kevin-$skill" ;;
+      *) source="$repo_dir/skills/oil-$skill" ;;
+    esac
+    ln -s "$source" "$destination"
+  done
 done
-for s in product-build-workflow prior-art-research; do
-  ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-$s ~/.claude/skills/kevin-$s
-  ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-$s ~/.codex/skills/kevin-$s
-done
-ln -s ~/Projects/kevin-dev-skills/kevin/agents/explorer.md ~/.claude/agents/explorer.md
 ```
 
-Requires Python 3.10+ and Git. kevin-delegate also needs at least one installed and signed-in external agent (for example Codex).
+The optional host setup is documented in [ROADMAP.md](ROADMAP.md).
 
-## Checks
+- **Claude Code.** Link [`kevin/agents/explorer.md`](kevin/agents/explorer.md) to `~/.claude/agents/explorer.md` for read-only code exploration. Add `@~/Projects/kevin-dev-skills/kevin/global-rules.md` to the end of `~/.claude/CLAUDE.md` to load the shared routing rules.
+- **Codex.** For a fresh setup, link [`kevin/global-rules.md`](kevin/global-rules.md) to `~/.codex/AGENTS.md`. If the file already contains your own instructions, keep them and add the rules to that file manually.
+- **Separate tools.** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) and [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) are installed in both hosts from their own upstream checkouts. The ROADMAP records their links.
+
+## Usage and overrides
+
+For a feature in an existing project, you can ask your agent:
+
+```text
+Use kevin-plan to scope CSV export, find reusable code, and decide how to verify it.
+Wait for me to confirm the plan, then send the implementation to Codex with kevin-delegate.
+Before delivery, review the changes with kevin-code-review and show me the checks.
+```
+
+[`kevin/overrides.md`](kevin/overrides.md) defines which skill to use when several apply, who gets each task, which actions need confirmation, and how to track longer tasks. The current user's explicit request takes priority, followed by the overrides, project conventions, and upstream skill defaults.
+
+## Maintenance
+
+<details>
+<summary>Verify the repository and sync upstream</summary>
+
+Upstream skills keep their original paths under `skills/oil-*` to simplify syncs. `oil-research`, `oil-refactor`, and `oil-govern` stay in the repository. The install script links the skills in the table above.
+
+Run the repository checks from the checkout:
 
 ```sh
 python3 scripts/verify_repo.py
 ```
 
-If opencode is installed on the machine, three kevin-delegate tests fail: they assume opencode is absent. This is not a code problem.
+When opencode is installed, three known `kevin-delegate` tests can fail because their fixtures assume it is absent.
 
-## Syncing upstream
+To sync upstream, register the remote once on a fresh clone, then fetch and merge:
 
 ```sh
+git remote add upstream https://github.com/oil-oil/oil-dev-skills.git
+git config merge.ours.driver true
 git fetch upstream
 git merge upstream/main
+python3 scripts/verify_repo.py
 ```
 
-Both READMEs always keep my version during merges (see `.gitattributes`; after a fresh clone, run `git config merge.ours.driver true` once).
+[`.gitattributes`](.gitattributes) assigns both README files to the `ours` merge driver. The local configuration above makes that driver retain the fork's copy when handling a content merge. [ROADMAP.md](ROADMAP.md) documents the installation inventory, upstream sync, and how to disable or restore links.
 
-## Roadmap
+</details>
 
-See [ROADMAP.md](ROADMAP.md) (in Chinese): to-dos, syncing upstream, pre-push checks, and how to disable or restore each installed link.
+## Credits and license
 
-## Credits
+Based on [oil-oil/oil-dev-skills](https://github.com/oil-oil/oil-dev-skills) by **oil-oil**, which provides the upstream workflows, documentation, scripts, and tests. This fork adds `kevin-product-build-workflow` and `kevin-prior-art-research` under `kevin/skills/`, along with shared overrides.
 
-Based on [oil-oil/oil-dev-skills](https://github.com/oil-oil/oil-dev-skills) (MIT). The workflows, references, scripts and tests come from the original project; this edition renames five skills, removes promotional content from the README, and adds the overrides file above.
-
-## License
-
-[MIT](LICENSE)
+[MIT License](LICENSE)

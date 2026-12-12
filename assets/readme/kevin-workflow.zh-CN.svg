@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="976" viewBox="0 0 1200 976"
+     role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">从产品调研到需求定稿</title>
+  <desc id="desc">先用 BRIEF.md 定义问题，再用 LANDSCAPE.md 对比方案和证据，由用户决定是否继续。继续时用 SPEC.md 定 MVP 范围和验收标准，用 DESIGN.md 定界面体验，再进入技术方案。</desc>
+  <rect width="1200" height="976" rx="18" fill="#F4F1FF"/>
+  <text x="59" y="92" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="63" font-weight="700">从产品调研到需求定稿</text>
+  <text x="62" y="140" fill="#51497A" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">常规新项目的前期准备</text>
+  <path d="M62 170h1076M127 307h1011M127 763h1011M127 891h1011" fill="none" stroke="#D2C9ED" stroke-width="2"/>
+  <path d="M90 215v392m0 64v128" fill="none" stroke="#604BB3" stroke-width="3"/>
+  <path d="M90 607v64" fill="none" stroke="#604BB3" stroke-width="3" stroke-dasharray="5 7"/>
+
+  <g id="brief">
+    <circle cx="90" cy="217" r="10" fill="#F4F1FF" stroke="#604BB3" stroke-width="4"/>
+    <text x="127" y="233" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="46" font-weight="700">定义问题</text>
+    <text x="130" y="277" fill="#51497A" font-family="Menlo,Consolas,monospace" font-size="31">BRIEF.md</text>
+    <text x="552" y="224" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">目标用户、痛点与当前做法</text>
+    <text x="552" y="268" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">约束、边界和这次不做的事</text>
+  </g>
+  <g id="spec">
+    <circle cx="90" cy="671" r="10" fill="#F4F1FF" stroke="#604BB3" stroke-width="4"/>
+    <text x="127" y="687" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="46" font-weight="700">收敛需求</text>
+    <text x="130" y="731" fill="#51497A" font-family="Menlo,Consolas,monospace" font-size="31">SPEC.md</text>
+    <text x="552" y="678" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">MVP 范围、P0 / P1 优先级</text>
+    <text x="552" y="722" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">关键场景和验收标准</text>
+  </g>
+  <g id="design">
+    <circle cx="90" cy="799" r="10" fill="#F4F1FF" stroke="#604BB3" stroke-width="4"/>
+    <text x="127" y="815" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="46" font-weight="700">设计体验</text>
+    <text x="130" y="859" fill="#51497A" font-family="Menlo,Consolas,monospace" font-size="31">DESIGN.md</text>
+    <text x="552" y="806" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">操作流程、线框和组件</text>
+    <text x="552" y="850" fill="#25203B" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34">加载、空白和错误状态</text>
+  </g>
+
+  <g id="landscape">
+    <circle cx="90" cy="375" r="11" fill="#604BB3" stroke="#F4F1FF" stroke-width="4"/>
+    <path d="M101 375h22" fill="none" stroke="#604BB3" stroke-width="3"/>
+    <rect x="125" y="323" width="1013" height="290" rx="15" fill="#35285F"/>
+    <text x="151" y="391" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="52" font-weight="700">同类调研</text>
+    <text x="155" y="441" fill="#F5D288" font-family="Menlo,Consolas,monospace" font-size="32">LANDSCAPE.md</text>
+    <text x="153" y="491" fill="#F5D288" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="34" font-weight="700">现在该怎么走？</text>
+    <text x="552" y="380" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="33">比较竞品、内置功能和替代方案</text>
+    <text x="552" y="426" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="33">核对信源、日期与证据等级</text>
+    <text x="552" y="472" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="33">找差异化切口，检查反证和放弃信号</text>
+    <path d="M151 515h961M379 531v62M630 531v62M882 531v62" fill="none" stroke="#7262A2" stroke-width="2"/>
+    <text x="254" y="575" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="40" font-weight="700" text-anchor="middle">继续</text>
+    <text x="505" y="575" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="40" font-weight="700" text-anchor="middle">转向</text>
+    <text x="757" y="575" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="40" font-weight="700" text-anchor="middle">Fork</text>
+    <text x="1012" y="575" fill="#F8F5FF" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="40" font-weight="700" text-anchor="middle">放弃</text>
+  </g>
+
+  <text x="130" y="643" fill="#604BB3" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="27" font-weight="700">确认继续后</text>
+  <path d="M130 923h38m-11-9 11 9-11 9" fill="none" stroke="#604BB3" stroke-width="3" stroke-linecap="square"/>
+  <text x="187" y="937" fill="#51497A" font-family="PingFang SC,Helvetica Neue,Arial,Microsoft YaHei,sans-serif" font-size="33">带着已确认的需求与设计，进入技术方案。</text>
+</svg>
