@@ -1,6 +1,6 @@
 ---
 name: kevin-product-build-workflow
-description: "Runs a gated product workflow (problem → prior-art research → requirements → UI design → tech plan → build → verify) scaled to project size. Use when starting a new site, web app or AI tool ('帮我做一个…') or re-reviewing a half-built one ('复盘/重新审视这个项目'). Not for features or bugs in an existing project: use kevin-plan."
+description: "Runs a gated product workflow (problem → prior-art research → requirements → UI design → tech plan → build → verify) scaled to project size. Use when starting a new site, web app or AI tool ('帮我做一个…'), re-reviewing a half-built one ('复盘/重新审视这个项目'), or splitting an idea into versions ('拆版本/版本规划/MVP怎么做/分阶段实现'). Not for features or bugs in an existing project: use kevin-plan."
 ---
 
 # 产品开发工作流（独立开发者版）
@@ -23,6 +23,8 @@ description: "Runs a gated product workflow (problem → prior-art research → 
 
 ## 入口判断：新项目还是已有项目？
 如果当前目录已经有代码，或者用户说“复盘 / 重新审视 / 不满意这个项目”，走下面的「已有项目复盘」，然后再回到阶段 1–7。
+
+用户只想把一个想法拆成版本（“拆版本 / MVP 怎么做”），还没打算开工：走阶段 1 的快速版，再按 [references/version-planning.md](references/version-planning.md) 拆版本，写进 docs/SPEC.md 就停，问用户要不要继续往下走。
 
 ## 已有项目复盘
 1. **存档**：确认改动已提交到 git，建立新分支（例如 redesign）。未经用户同意不要删除任何代码。
@@ -64,7 +66,7 @@ description: "Runs a gated product workflow (problem → prior-art research → 
 对应技能：product-management:write-spec（精简版）。
 - 用户故事：“作为……我想……以便……”
 - 验收标准用 EARS 句式：“当[条件]时，系统应[行为]”。每条都要能判断做没做到。
-- 功能分 P0（MVP 必须）和 P1（下一版）。
+- 功能分 P0（MVP 必须）和 P1（下一版）。功能多到一版做不完时，按 [references/version-planning.md](references/version-planning.md) 拆成 V0.1 MVP → V1.0，每版写清不做什么和验证点；后面的阶段先只覆盖 V0.1。
 - 主流程：用户从打开到达成目标的每一步。
 - 边界情况：没有数据、加载慢、接口报错、输入不合法。
 - 数据清单：系统要存什么、显示什么。

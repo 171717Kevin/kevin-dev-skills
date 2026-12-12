@@ -12,7 +12,7 @@ Development skills for Claude Code and Codex. Pick a skill when you need to star
 
 | Skill | When to use it |
 | --- | --- |
-| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | Start a product or reassess a partly built one. Clarify the problem, requirements, and interface, then hand technical planning to `kevin-plan`. |
+| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | Start a product, reassess a partly built one, or split an idea into versions from V0.1 to V1.0. Clarify the problem, requirements, and interface, then hand technical planning to `kevin-plan`. |
 | [kevin-prior-art-research](kevin/skills/kevin-prior-art-research/SKILL.md) | Find comparable products, open-source projects, or reference implementations, with sources and dates. |
 | [kevin-explore](skills/oil-explore/SKILL.md) | Map an unfamiliar codebase and find call paths, reusable code, and test commands. |
 | [kevin-plan](skills/oil-plan/SKILL.md) | Plan a change in an existing project, agree on its scope, and define how to verify it. |
@@ -70,7 +70,7 @@ Run the repository checks from the checkout:
 python3 scripts/verify_repo.py
 ```
 
-When opencode is installed, three known `kevin-delegate` tests can fail because their fixtures assume it is absent.
+Before pushing, run `python3 scripts/prepush_check.py`. It checks unpushed commits for local paths and non-noreply author emails, then runs the quick root tests; `--full` runs the full check instead.
 
 To sync upstream, register the remote once on a fresh clone, then fetch and merge:
 

@@ -12,7 +12,7 @@
 
 | Skill | 什么时候用 |
 | --- | --- |
-| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | 从零做产品，或重新梳理半成品。先理清问题、需求和界面，再交给 `kevin-plan` 做技术方案。 |
+| [kevin-product-build-workflow](kevin/skills/kevin-product-build-workflow/SKILL.md) | 从零做产品、重新梳理半成品，或把想法拆成 V0.1 → V1.0 的版本。先理清问题、需求和界面，再交给 `kevin-plan` 做技术方案。 |
 | [kevin-prior-art-research](kevin/skills/kevin-prior-art-research/SKILL.md) | 找同类产品、开源项目或参考实现，附上信源和日期。 |
 | [kevin-explore](skills/oil-explore/SKILL.md) | 先看懂陌生仓库，找调用链、现有实现和测试命令。 |
 | [kevin-plan](skills/oil-plan/SKILL.md) | 给现有项目的改动写方案、定范围，明确怎么验收。 |
@@ -70,7 +70,7 @@ python3 scripts/links.py status
 python3 scripts/verify_repo.py
 ```
 
-安装了 opencode 时，`kevin-delegate` 的三条已知测试可能失败，因为这些测试假设环境里没有 opencode。
+推送前可以运行 `python3 scripts/prepush_check.py`：它检查未推送的提交里有没有本机路径、作者邮箱是不是 noreply，再跑根目录的快速测试；加 `--full` 改跑完整自检。
 
 同步上游时，新克隆的仓库先登记一次远程地址，再获取并合并：
 

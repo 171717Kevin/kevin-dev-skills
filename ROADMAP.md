@@ -6,7 +6,6 @@
 
 - [ ] **第一次真实派活时选角色**：kevin-delegate 的 review、critique、diagnose、implement 四个角色还没选过 Agent，第一次用到时会问一次。打算：implement、review、critique 交给 codex；diagnose 两路用 codex 和 host（Claude 自己开全新子 Agent）。
 - [ ] **在真实任务里检查 explorer**：确认它真的跑在 Haiku 上（看运行记录，不信自报），步数够不够用。
-- [ ] **Codex 的全局说明**：`~/.codex/AGENTS.md` 现在只有路由表和「先拿证据再说完成」。要不要把「用简体中文回复」「先查后做」也加进去（目前只在 `~/.claude/CLAUDE.md` 里）。
 
 ## 之后再说
 
@@ -14,7 +13,7 @@
 - [ ] **OpenAI 官方的 Codex 插件**（[openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc)）：派给 Codex 后只能干等很难受时再装，只手动用 `/codex:review` 和 `/codex:adversarial-review`。注意它的 codex-rescue 子 Agent 会主动接活，可能和 kevin-delegate 抢。
 - [ ] **oil-govern 的分支看板**：用大白话说明每条分支在哪、安不安全。需要时再装 oil-govern，或只借这一块。
 - [ ] **oil-refactor**：真要做大重构时再装。
-- [ ] **把以前自己写的其他开发 skill 收进这个仓库**（放 `kevin/skills/`，不和原有的重名）。
+- [ ] **以后再写开发类 skill**：放 `kevin/skills/`，不和原有的重名；在 `scripts/links.py` 清单里加两行，`tests/test_own_config.py` 会自动检查名字和链接。（2026-12-12 盘点过本机：只有 version-planner 是自写的，已并入；`write-a-prd` 不是自写的，留在 `~/.agents/skills`。）
 
 ## 暂不需要
 
@@ -36,6 +35,10 @@
 - [x] oil-research 的查证规则（信源分级、时效、置信度、链接和日期）摘进 kevin-prior-art-research；另借鉴 Spec Kit、superpowers、BMAD 等的做法，调研报告：`docs/research/2026-12-12-两个自写skill的同类参考.md`（2026-12-12）
 - [x] kevin-delegate 续接 Codex 会话时保留模型和推理强度（2026-12-12）
 - [x] 安装、停用、核对链接改用 `scripts/links.py`，ROADMAP 的表由它生成（2026-12-12）
+- [x] 「用简体中文回复」「先查后做」并进 `kevin/global-rules.md`，Codex 和 Claude 共用；`~/.claude/CLAUDE.md` 只剩引用那一行（改前备份为同目录的 `CLAUDE.md.bak-20261212-135457`）（2026-12-12）
+- [x] 自写的 version-planner 并进 kevin-product-build-workflow（`references/version-planning.md`）；原目录挪到备份目录，删掉了 `~/.agents/skills/version-planner` 这条指向它的链接（2026-12-12）
+- [x] 本仓库装了 pre-push 钩子（`.git/hooks/pre-push` → `scripts/prepush_check.py`，只在本机）（2026-12-12）
+- [x] 修好本机装了 opencode 时必然失败的 3 条 kevin-delegate 测试；新增自写 skill、路由表和链接清单的一致性检查（`tests/test_own_config.py`）；推送前检查改成脚本 `scripts/prepush_check.py`（2026-12-12）
 - [x] 覆盖规则第 5 节按角色写明模型和推理强度：派给 Codex 的跟随 Codex 默认（不传 `--model`、`--effort`，目前 gpt-6.2-sol、high）；Codex 当主 Agent 时摸底用 gpt-6-luna、medium；Claude 侧 explorer 仍用 Haiku（2026-12-12）
 
 ---
@@ -54,15 +57,15 @@ python3 scripts/verify_repo.py
 - 两份 README 合并时自动保留我的版本（`.gitattributes` + `git config merge.ours.driver true`；新克隆的仓库要重新运行一次这条 config）。
 - 可能冲突的地方：5 个改名 skill 的 `SKILL.md` 第 2 行（`name`）和标题下那一行「先读覆盖规则」；`tests/test_collection.py` 里的 `RENAMED_SKILLS`。冲突时保留我的改动，再合入作者的其他改动。
 - 作者新增 skill 时：`tests/test_collection.py` 会要求两份 README 提到新名字，在 README 表格里加一行即可。
-- `verify_repo.py` 里有 3 条 kevin-delegate 测试在本机必然失败（测试假设没装 opencode），不是问题。
+- 我改过 `skills/oil-delegate/tests/test_delegate.py` 的 `run_cli`（模拟没装某个 CLI 时，同时从 PATH 去掉真实程序所在目录），合并时如果冲突，保留这段。原作者修了同一个问题时，改用他的版本。
 
 ## 推送前检查
 
 这个 fork 是公开仓库，推送会把所有提交（包括旧版本）一起公开。推送前：
 
-1. 搜一遍个人信息和本机路径：`git log -p origin/main..HEAD | grep -n -E "$USER|/Users/|背景|实习"`，再用 `git log --format='%an <%ae>' origin/main..HEAD | sort -u` 确认作者邮箱是 noreply
+1. 运行 `python3 scripts/prepush_check.py --full`：检查未推送提交新增的行里有没有本机路径、用户名和 `.git/prepush-words` 里的敏感词（每行一个，只在本机），确认作者和提交者邮箱是 noreply，再跑完整自检。不加 `--full` 只跑几秒的快速测试。
 2. 有不想公开的内容：趁还没推送，先整理本地提交历史再推（改写历史前先确认）。
-3. 跑一次 `python3 scripts/verify_repo.py`。
+3. 想每次推送自动检查：`ln -s ../../scripts/prepush_check.py .git/hooks/pre-push`（钩子跑快速模式；去掉就删这个链接）。
 
 ## 停用与恢复（不删仓库）
 
@@ -130,6 +133,7 @@ python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那�
 #### 备份
 
 - 改造前的 product-build-workflow、prior-art-research 旧文件夹，以及改动前的 `~/.claude/CLAUDE.md`，原样备份在 `~/Projects/kevin-dev-skills-backup-2026-12-12/`。
+- 停用的 version-planner 也在这个目录里（`version-planner/`）。恢复：`mv ~/Projects/kevin-dev-skills-backup-2026-12-12/version-planner ~/.claude/skills/ && ln -s ~/.claude/skills/version-planner ~/.agents/skills/version-planner`。
 
 #### 建议的停用顺序
 
