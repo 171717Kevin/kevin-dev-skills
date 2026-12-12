@@ -28,35 +28,22 @@ Development skills for Claude Code and Codex. Pick a skill when you need to star
 
 The seven skills are symlinked into Claude Code and Codex, so updating the checkout updates the linked skills. The helper scripts require Python 3.10+ and Git. `kevin-delegate` also needs an installed and signed-in external CLI agent, such as Codex.
 
-For a fresh checkout, clone the fork first. If you already have a checkout at this location, start at `repo_dir=...`.
+For a fresh checkout, clone the fork first; skip the clone if you already have one. `scripts/links.py` creates the links from a manifest. Without `--apply` it only previews, and it never overwrites an existing file or a link that points elsewhere.
 
 ```sh
 mkdir -p "$HOME/Projects"
 git clone https://github.com/171717Kevin/kevin-dev-skills.git "$HOME/Projects/kevin-dev-skills"
 
-repo_dir="$HOME/Projects/kevin-dev-skills"
-for skill_dir in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
-  mkdir -p "$skill_dir"
-  for skill in explore plan delegate bug-fix code-review product-build-workflow prior-art-research; do
-    destination="$skill_dir/kevin-$skill"
-    if [ -e "$destination" ] || [ -L "$destination" ]; then
-      printf 'Already exists: %s\n' "$destination"
-      continue
-    fi
-    case "$skill" in
-      product-build-workflow|prior-art-research) source="$repo_dir/kevin/skills/kevin-$skill" ;;
-      *) source="$repo_dir/skills/oil-$skill" ;;
-    esac
-    ln -s "$source" "$destination"
-  done
-done
+cd "$HOME/Projects/kevin-dev-skills"
+python3 scripts/links.py install kevin-explore kevin-plan kevin-delegate kevin-bug-fix kevin-code-review kevin-product-build-workflow kevin-prior-art-research --apply
+python3 scripts/links.py status
 ```
 
-The optional host setup is documented in [ROADMAP.md](ROADMAP.md).
+The optional host setup below is in the same manifest, for example `python3 scripts/links.py install explorer --apply`. Running `install` without names installs all 21 entries. Use `disable` to turn entries off; [ROADMAP.md](ROADMAP.md) lists them all.
 
-- **Claude Code.** Link [`kevin/agents/explorer.md`](kevin/agents/explorer.md) to `~/.claude/agents/explorer.md` for read-only code exploration. Add `@~/Projects/kevin-dev-skills/kevin/global-rules.md` to the end of `~/.claude/CLAUDE.md` to load the shared routing rules.
-- **Codex.** For a fresh setup, link [`kevin/global-rules.md`](kevin/global-rules.md) to `~/.codex/AGENTS.md`. If the file already contains your own instructions, keep them and add the rules to that file manually.
-- **Separate tools.** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) and [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) are installed in both hosts from their own upstream checkouts. The ROADMAP records their links.
+- **Claude Code.** Link [`kevin/agents/explorer.md`](kevin/agents/explorer.md) to `~/.claude/agents/explorer.md` for read-only code exploration (`explorer`). Add `@~/Projects/kevin-dev-skills/kevin/global-rules.md` to the end of `~/.claude/CLAUDE.md` to load the shared routing rules (`global-rules --host claude`; the script backs up the file first).
+- **Codex.** For a fresh setup, link [`kevin/global-rules.md`](kevin/global-rules.md) to `~/.codex/AGENTS.md`. If the file already contains your own instructions, the script reports a conflict instead of overwriting it; keep them and add the rules manually.
+- **Separate tools.** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) and [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) are installed in both hosts from their own upstream checkouts. Clone them into `~/Projects` first; the script prints the clone command when one is missing.
 
 ## Usage and overrides
 

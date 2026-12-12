@@ -34,6 +34,8 @@
 - [x] 链接安装原作者的 oil-skill-creator、beautify-github-readme（直接克隆，没 fork；更新用 `git -C ~/Projects/<仓库> pull`），路由表补两行（2026-12-12）
 - [x] 清理自己的两个 skill：比赛规则改成通用写法，个人偏好拆到各 skill 的 `references/my-preferences.md`（已加进 .gitignore，只在本机；仓库里只提交 `my-preferences.example.md` 模板）（2026-12-12）
 - [x] oil-research 的查证规则（信源分级、时效、置信度、链接和日期）摘进 kevin-prior-art-research；另借鉴 Spec Kit、superpowers、BMAD 等的做法，调研报告：`docs/research/2026-12-12-两个自写skill的同类参考.md`（2026-12-12）
+- [x] kevin-delegate 续接 Codex 会话时保留模型和推理强度（2026-12-12）
+- [x] 安装、停用、核对链接改用 `scripts/links.py`，ROADMAP 的表由它生成（2026-12-12）
 - [x] 覆盖规则第 5 节按角色写明模型和推理强度：派给 Codex 的跟随 Codex 默认（不传 `--model`、`--effort`，目前 gpt-6.2-sol、high）；Codex 当主 Agent 时摸底用 gpt-6-luna、medium；Claude 侧 explorer 仍用 Haiku（2026-12-12）
 
 ---
@@ -73,33 +75,47 @@ python3 scripts/verify_repo.py
 
 ### 以后迁移到 Orca 时的停用清单
 
-按 2026-12-12 第 4 步的实际安装结果填写。**以后每新装或移除一个链接、文件，都要同步更新这张表。**
+安装位置的唯一来源是 [`scripts/links.py`](scripts/links.py) 里的 `ENTRIES` 清单。**以后新装或移除一个链接，改清单，再用 `python3 scripts/links.py table` 重新生成下面这张表。**
+
+常用命令（`install`、`disable` 不加 `--apply` 只预览；脚本不会覆盖或删除不是它装的文件，改 `~/.claude/CLAUDE.md` 前会自动备份）：
+
+```sh
+python3 scripts/links.py status                          # 逐项核对，顺便提醒失效链接
+python3 scripts/links.py disable kevin-delegate          # 预览停用第 1、2 项
+python3 scripts/links.py disable kevin-delegate --apply  # 真的停用（只删链接）
+python3 scripts/links.py install kevin-delegate --apply  # 恢复
+python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那一侧
+```
 
 #### 已安装的项目
 
-| # | 装在哪里 | 指向 | 停用 | 恢复 |
-| --- | --- | --- | --- | --- |
-| 1 | `~/.claude/skills/kevin-delegate` | `~/Projects/kevin-dev-skills/skills/oil-delegate` | `rm ~/.claude/skills/kevin-delegate` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-delegate ~/.claude/skills/kevin-delegate` |
-| 2 | `~/.codex/skills/kevin-delegate` | `~/Projects/kevin-dev-skills/skills/oil-delegate` | `rm ~/.codex/skills/kevin-delegate` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-delegate ~/.codex/skills/kevin-delegate` |
-| 3 | `~/.claude/skills/kevin-explore` | `~/Projects/kevin-dev-skills/skills/oil-explore` | `rm ~/.claude/skills/kevin-explore` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-explore ~/.claude/skills/kevin-explore` |
-| 4 | `~/.codex/skills/kevin-explore` | `~/Projects/kevin-dev-skills/skills/oil-explore` | `rm ~/.codex/skills/kevin-explore` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-explore ~/.codex/skills/kevin-explore` |
-| 5 | `~/.claude/skills/kevin-plan` | `~/Projects/kevin-dev-skills/skills/oil-plan` | `rm ~/.claude/skills/kevin-plan` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-plan ~/.claude/skills/kevin-plan` |
-| 6 | `~/.codex/skills/kevin-plan` | `~/Projects/kevin-dev-skills/skills/oil-plan` | `rm ~/.codex/skills/kevin-plan` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-plan ~/.codex/skills/kevin-plan` |
-| 7 | `~/.claude/skills/kevin-bug-fix` | `~/Projects/kevin-dev-skills/skills/oil-bug-fix` | `rm ~/.claude/skills/kevin-bug-fix` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-bug-fix ~/.claude/skills/kevin-bug-fix` |
-| 8 | `~/.codex/skills/kevin-bug-fix` | `~/Projects/kevin-dev-skills/skills/oil-bug-fix` | `rm ~/.codex/skills/kevin-bug-fix` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-bug-fix ~/.codex/skills/kevin-bug-fix` |
-| 9 | `~/.claude/skills/kevin-code-review` | `~/Projects/kevin-dev-skills/skills/oil-code-review` | `rm ~/.claude/skills/kevin-code-review` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-code-review ~/.claude/skills/kevin-code-review` |
-| 10 | `~/.codex/skills/kevin-code-review` | `~/Projects/kevin-dev-skills/skills/oil-code-review` | `rm ~/.codex/skills/kevin-code-review` | `ln -s ~/Projects/kevin-dev-skills/skills/oil-code-review ~/.codex/skills/kevin-code-review` |
-| 11 | `~/.claude/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | `rm ~/.claude/skills/kevin-product-build-workflow` | `ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow ~/.claude/skills/kevin-product-build-workflow` |
-| 12 | `~/.codex/skills/kevin-product-build-workflow` | 同上 | `rm ~/.codex/skills/kevin-product-build-workflow` | `ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow ~/.codex/skills/kevin-product-build-workflow` |
-| 13 | `~/.claude/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | `rm ~/.claude/skills/kevin-prior-art-research` | `ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research ~/.claude/skills/kevin-prior-art-research` |
-| 14 | `~/.codex/skills/kevin-prior-art-research` | 同上 | `rm ~/.codex/skills/kevin-prior-art-research` | `ln -s ~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research ~/.codex/skills/kevin-prior-art-research` |
-| 15 | `~/.claude/agents/explorer.md`（角色文件，链接） | `~/Projects/kevin-dev-skills/kevin/agents/explorer.md` | 挪走：`mkdir -p ~/.claude/agents-disabled && mv ~/.claude/agents/explorer.md ~/.claude/agents-disabled/` | `mv ~/.claude/agents-disabled/explorer.md ~/.claude/agents/` |
-| 16 | `~/.codex/AGENTS.md`（链接） | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 挪走：`mkdir -p ~/.codex/disabled && mv ~/.codex/AGENTS.md ~/.codex/disabled/` | `mv ~/.codex/disabled/AGENTS.md ~/.codex/` |
-| 17 | `~/.claude/CLAUDE.md` 最后一行 `@~/Projects/kevin-dev-skills/kevin/global-rules.md`（不是链接，是引用） | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 删掉这一行（改前备份 CLAUDE.md） | 在文件末尾加回这一行：`printf '\n@~/Projects/kevin-dev-skills/kevin/global-rules.md\n' >> ~/.claude/CLAUDE.md` |
-| 18 | `~/.claude/skills/oil-skill-creator` | `~/Projects/oil-skill-creator`（原作者仓库直接克隆，没 fork） | `rm ~/.claude/skills/oil-skill-creator` | `ln -s ~/Projects/oil-skill-creator ~/.claude/skills/oil-skill-creator` |
-| 19 | `~/.codex/skills/oil-skill-creator` | 同上 | `rm ~/.codex/skills/oil-skill-creator` | `ln -s ~/Projects/oil-skill-creator ~/.codex/skills/oil-skill-creator` |
-| 20 | `~/.claude/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme`（原作者仓库直接克隆，没 fork） | `rm ~/.claude/skills/beautify-github-readme` | `ln -s ~/Projects/beautify-github-readme/skills/beautify-github-readme ~/.claude/skills/beautify-github-readme` |
-| 21 | `~/.codex/skills/beautify-github-readme` | 同上 | `rm ~/.codex/skills/beautify-github-readme` | `ln -s ~/Projects/beautify-github-readme/skills/beautify-github-readme ~/.codex/skills/beautify-github-readme` |
+| # | 装在哪里 | 指向 | 方式 |
+| --- | --- | --- | --- |
+| 1 | `~/.claude/skills/kevin-delegate` | `~/Projects/kevin-dev-skills/skills/oil-delegate` | 符号链接 |
+| 2 | `~/.codex/skills/kevin-delegate` | `~/Projects/kevin-dev-skills/skills/oil-delegate` | 符号链接 |
+| 3 | `~/.claude/skills/kevin-explore` | `~/Projects/kevin-dev-skills/skills/oil-explore` | 符号链接 |
+| 4 | `~/.codex/skills/kevin-explore` | `~/Projects/kevin-dev-skills/skills/oil-explore` | 符号链接 |
+| 5 | `~/.claude/skills/kevin-plan` | `~/Projects/kevin-dev-skills/skills/oil-plan` | 符号链接 |
+| 6 | `~/.codex/skills/kevin-plan` | `~/Projects/kevin-dev-skills/skills/oil-plan` | 符号链接 |
+| 7 | `~/.claude/skills/kevin-bug-fix` | `~/Projects/kevin-dev-skills/skills/oil-bug-fix` | 符号链接 |
+| 8 | `~/.codex/skills/kevin-bug-fix` | `~/Projects/kevin-dev-skills/skills/oil-bug-fix` | 符号链接 |
+| 9 | `~/.claude/skills/kevin-code-review` | `~/Projects/kevin-dev-skills/skills/oil-code-review` | 符号链接 |
+| 10 | `~/.codex/skills/kevin-code-review` | `~/Projects/kevin-dev-skills/skills/oil-code-review` | 符号链接 |
+| 11 | `~/.claude/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | 符号链接 |
+| 12 | `~/.codex/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | 符号链接 |
+| 13 | `~/.claude/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | 符号链接 |
+| 14 | `~/.codex/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | 符号链接 |
+| 15 | `~/.claude/agents/explorer.md` | `~/Projects/kevin-dev-skills/kevin/agents/explorer.md` | 符号链接 |
+| 16 | `~/.codex/AGENTS.md` | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 符号链接 |
+| 17 | `~/.claude/CLAUDE.md` | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 引用（文件末尾一行） |
+| 18 | `~/.claude/skills/oil-skill-creator` | `~/Projects/oil-skill-creator` | 符号链接 |
+| 19 | `~/.codex/skills/oil-skill-creator` | `~/Projects/oil-skill-creator` | 符号链接 |
+| 20 | `~/.claude/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme` | 符号链接 |
+| 21 | `~/.codex/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme` | 符号链接 |
+
+- 名字和条目的对应：`kevin-*`、`oil-skill-creator`、`beautify-github-readme` 是 skill（各两项）；`explorer` 是第 15 项；`global-rules` 是第 16、17 项（Codex 的链接和 CLAUDE.md 的引用行）。
+- 第 15、16 项以前的做法是把文件挪到 `*-disabled` 目录，现在统一改成删链接；它们本来就是链接，效果相同，恢复用 `install`。
+- oil-skill-creator、beautify-github-readme 是原作者仓库直接克隆（没 fork），更新用 `git -C ~/Projects/<仓库> pull`；没克隆时 `install` 会给出克隆命令。
 
 不需要停用的：
 
@@ -119,5 +135,5 @@ python3 scripts/verify_repo.py
 
 1. **如果到时装了 codex-team-mode**：先只挪走 `default.toml`（单独关掉派发守卫，防止 Orca 派出去的 Codex Worker 再派自己的子 Agent）。现在没装，跳过。
 2. **试用 Orca 一段时间**，其他都不动。Orca 的规则是：在自己工作区里的搜索和阅读仍交给自己的子 Agent，所以 explorer（第 15 项）可以继续用。
-3. **再决定是否停用 kevin-delegate**（第 1、2 项）：Orca 的 orchestration 能取代它的跨工具派活。停用前，先把 `kevin/overrides.md` 第 4、5 节里「派给谁」改成 Orca 的做法，否则 kevin-plan、kevin-bug-fix、kevin-code-review 还会去找 kevin-delegate（找不到时它们会改用宿主自己的子 Agent，不会坏）。
+3. **再决定是否停用 kevin-delegate**（第 1、2 项，`python3 scripts/links.py disable kevin-delegate --apply`）：Orca 的 orchestration 能取代它的跨工具派活。停用前，先把 `kevin/overrides.md` 第 4、5 节里「派给谁」改成 Orca 的做法，否则 kevin-plan、kevin-bug-fix、kevin-code-review 还会去找 kevin-delegate（找不到时它们会改用宿主自己的子 Agent，不会坏）。
 4. 其余 skill（第 3–14 项）和全局规则（第 16、17 项）管的是「怎么做事」，和用谁派活无关，一般不需要停用。
