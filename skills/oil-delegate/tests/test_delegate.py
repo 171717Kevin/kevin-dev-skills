@@ -1046,6 +1046,20 @@ class DelegateTestCase(unittest.TestCase):
                 self.assertIn("--model", combined)
                 self.assertFalse(record_path.exists())
 
+    def test_codex_terminal_resume_preserves_model_and_effort(self) -> None:
+        self.onboard_all()
+        self.assertEqual(self.run_cli("config", "--set-effort", "codex=xhigh").returncode, 0)
+        proc = self.run_cli(
+            "run", "--runner", "codex", "--model", "test-model",
+            "--workspace", str(self.workspace), "--mode", "read", "--prompt", "inspect",
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        result = self.result_of(proc)
+        self.assertEqual(
+            shlex.split(result["resume_command"])[1:],
+            ["resume", "--model", "test-model", "-c", 'model_reasoning_effort="xhigh"', result["session_id"]],
+        )
+
     def test_model_priority_flag_over_config_over_cli_default_and_clear(self) -> None:
         self.onboard_all()
         record_path = self.root / "record.json"

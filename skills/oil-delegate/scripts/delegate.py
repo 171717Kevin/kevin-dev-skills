@@ -940,6 +940,13 @@ def compose_prompt(prompt: str, workspace: Path, mode: str, files: list[str]) ->
     return "\n".join(lines)
 
 
+def codex_model_args(model: str | None, effort: str | None) -> list[str]:
+    args = ["--model", model] if model else []
+    if effort:
+        args.extend(["-c", f"model_reasoning_effort={json.dumps(effort)}"])
+    return args
+
+
 def build_invocation(
     runner: str,
     binary: str,
@@ -1006,8 +1013,7 @@ def build_invocation(
         return cmd, stdin_input, env
 
     if runner == "codex":
-        model_args = ["--model", model] if model else []
-        effort_args = ["-c", f"model_reasoning_effort={json.dumps(effort)}"] if effort else []
+        model_args = codex_model_args(model, effort)
         if mode == "read":
             permission = ["-c", 'sandbox_mode="read-only"'] if session_id else ["--sandbox", "read-only"]
         else:
@@ -1020,7 +1026,6 @@ def build_invocation(
                 "--json",
                 "--skip-git-repo-check",
                 *model_args,
-                *effort_args,
                 *permission,
                 session_id,
                 "-",
@@ -1034,7 +1039,6 @@ def build_invocation(
                 "--json",
                 "--skip-git-repo-check",
                 *model_args,
-                *effort_args,
                 *permission,
                 "-",
             ]
@@ -1122,13 +1126,19 @@ def resume_command(
     binary: str,
     session_id: str | None,
     source: str | None = None,
+    *,
+    model: str | None = None,
+    effort: str | None = None,
 ) -> str | None:
     if not session_id:
         return None
     # Standard executable names stay short unless resolved from an app bundle or custom path.
     use_short = source not in ("chatgpt-app", "workbuddy-app") and Path(binary).name in RUNNER_BINARIES[runner]
     name = Path(binary).name if use_short else binary
-    return shlex.join(part.format(bin=name, sid=session_id) for part in RESUME_TEMPLATES[runner])
+    command = [part.format(bin=name, sid=session_id) for part in RESUME_TEMPLATES[runner]]
+    if runner == "codex":
+        command[-1:-1] = codex_model_args(model, effort)
+    return shlex.join(command)
 
 
 def emit(payload: dict[str, Any]) -> None:
@@ -1523,6 +1533,8 @@ def execute_run(
             binary_info["path"],
             parsed["session_id"],
             source=binary_info.get("source"),
+            model=model,
+            effort=effort,
         ),
         "command": safe_command,
         "environment_overrides": env_updates,
