@@ -72,7 +72,7 @@ class LinksScriptTest(unittest.TestCase):
         self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), {"hooks": {
             "SessionStart": [{"matcher": "startup|clear|compact", "hooks": [command]}],
             "UserPromptSubmit": [{"hooks": [command]}],
-            "PostToolUse": [{"matcher": "Read|Grep|Glob|Bash|Skill|Agent|Task", "hooks": [command]}],
+            "PostToolUse": [{"matcher": "Read|Grep|Glob|Bash|Skill|Agent|Task|Edit|Write|MultiEdit|NotebookEdit", "hooks": [command]}],
         }})
         self.assertEqual(self.run_links("status", "skill-router").returncode, 0)
         result = self.run_links("disable", "skill-router", "--apply")

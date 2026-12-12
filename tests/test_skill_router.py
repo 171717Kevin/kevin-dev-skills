@@ -78,6 +78,8 @@ class SkillRouterTest(unittest.TestCase):
             ("Skill", {"skill": "kevin-explore"}),
             ("Agent", {"subagent_type": "explorer"}),
             ("Task", {"subagent_type": "Explore"}),
+            ("Edit", {"file_path": "a.py"}),
+            ("Write", {"file_path": "b.py"}),
         )):
             session = f"explored-{index}"
             with self.subTest(tool=tool):
@@ -96,7 +98,7 @@ class SkillRouterTest(unittest.TestCase):
         self.assertIn("4 次", self.context(self.use_tool()))
 
     def test_read_tools_and_bash_commands_count(self) -> None:
-        self.assertEqual(self.use_tool("Edit"), "")
+        self.assertEqual(self.use_tool("WebSearch"), "")
         self.assertEqual(self.use_tool("Bash", command="false && catalog"), "")
         self.assertEqual(self.use_tool("Grep"), "")
         self.assertEqual(self.use_tool("Glob"), "")

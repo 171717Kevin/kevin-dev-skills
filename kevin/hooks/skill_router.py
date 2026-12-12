@@ -116,6 +116,8 @@ def context_for(payload: dict) -> str | None:
     explored = (
         (tool == "Skill" and "explore" in inputs.get("skill", "").lower())
         or (tool in ("Agent", "Task") and inputs.get("subagent_type") in ("explorer", "Explore"))
+        # 已经开始改文件，说明目标已锁定，本回合不再提醒。
+        or tool in ("Edit", "Write", "MultiEdit", "NotebookEdit")
     )
     reading = tool in ("Read", "Grep", "Glob") or (
         tool == "Bash" and bash_reads(inputs.get("command", ""))

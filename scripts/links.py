@@ -39,7 +39,7 @@ HOSTS = ("claude", "codex")
 HOOK_MATCHERS = {
     "SessionStart": "startup|clear|compact",
     "UserPromptSubmit": None,
-    "PostToolUse": "Read|Grep|Glob|Bash|Skill|Agent|Task",
+    "PostToolUse": "Read|Grep|Glob|Bash|Skill|Agent|Task|Edit|Write|MultiEdit|NotebookEdit",
 }
 
 

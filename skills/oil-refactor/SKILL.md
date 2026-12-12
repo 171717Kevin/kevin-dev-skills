@@ -1,10 +1,10 @@
 ---
 name: kevin-refactor
-description: "在不改外部行为的前提下执行结构重构：拆大文件、解耦跨文件耦合对象、清理重复实现并验证等价。整理代码结构但功能不变时使用；不用于功能变更（kevin-plan）、体检（oil-govern）、排错及同源修复（kevin-bug-fix）或审查（kevin-code-review）。"
+description: "在不改外部行为的前提下执行结构重构：拆大文件、解耦跨文件耦合对象、清理重复实现并验证等价。整理代码结构但功能不变时使用；不用于功能变更（kevin-plan）、项目体检、排错及同源修复（kevin-bug-fix）或审查（kevin-code-review）。"
 license: MIT
 compatibility: "脚本仅依赖 Python 3.10+ 标准库与 Git（行级搬移识别需 Git 2.19+）；已在 macOS 验证，Linux 与 Windows 待实机验证。"
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # kevin-refactor
