@@ -1,13 +1,13 @@
 ---
 name: kevin-explore
-description: "严格只读的代码库摸底与并行探索：输出目录规模、开发约定、跨模块调用链、可复用基建与快测入口。接手陌生仓库、跨目录摸底，或规划功能、重构与排查跨文件问题前使用；不用于直接改代码、联网调研（oil-research）或审已写 diff（oil-code-review）。"
+description: "严格只读的代码库摸底与并行探索：输出目录规模、开发约定、跨模块调用链、可复用基建与快测入口。接手陌生仓库、跨目录摸底，或规划功能、重构与排查跨文件问题前使用；不用于直接改代码、联网调研（kevin-prior-art-research）或审已写 diff（kevin-code-review）。"
 license: MIT
 compatibility: "脚本仅依赖 Python 3.10+ 标准库与 Git；已在 macOS 验证，Linux 与 Windows 待实机验证。"
 metadata:
   version: "0.6.0"
 ---
 
-# oil-explore
+# kevin-explore
 
 先读 [references/kevin-overrides.md](references/kevin-overrides.md)，其中的规则优先级最高。
 
@@ -63,7 +63,7 @@ REPO_MAP --workspace "<项目路径>"
 
 `<宿主>` 是你当前运行在哪个 Agent 产品里，用小写连字符名称，例如 `claude-code`、`codex`、`antigravity`、`opencode`、`workbuddy`、`kimi-code`、`grok-build`、`deepseek-harness`、`gemini-cli`。
 
-oil-explore 在 `medium`（跨目录或预计读 ≥6 个文件）与 `thorough` 档探索前读取偏好。常见的内容是派发机制、档位分工、模型、数量上限和回收方式，例如：
+kevin-explore 在 `medium`（跨目录或预计读 ≥6 个文件）与 `thorough` 档探索前读取偏好。常见的内容是派发机制、档位分工、模型、数量上限和回收方式，例如：
 
 ```markdown
 ## oil-explore
@@ -90,9 +90,9 @@ PREFS set oil-explore --host <宿主> --text "<合并后的完整文字>"
 
 | 下游意图 | 衔接动作 |
 | --- | --- |
-| 需同步查证仓外第三方库、竞品或一手外部资料 | 进入 `oil-research` 做去水文外部调研 |
-| 基于探索事实制定开发方案 | 进入 `oil-plan`，直接复用本次查清的 `file:line`、可复用组件与局部快测命令 |
-| 发现大文件膨胀、核心对象分散到多文件强耦合或重复实现，需零行为变化拆分 | 转交 `oil-refactor` 规划安全重构小包 |
+| 需同步查证仓外第三方库、竞品或一手外部资料 | 进入 `kevin-prior-art-research` 做去水文外部调研 |
+| 基于探索事实制定开发方案 | 进入 `kevin-plan`，直接复用本次查清的 `file:line`、可复用组件与局部快测命令 |
+| 发现大文件膨胀、核心对象分散到多文件强耦合或重复实现，需零行为变化拆分 | 转交 `kevin-refactor` 规划安全重构小包 |
 | 发现常驻文档描述与当前代码目录明显脱节 | 进入 `oil-govern` 做文档与规范治理 |
 
 ## 资源导航

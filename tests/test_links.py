@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+
+from scripts import links
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "scripts" / "links.py"
@@ -51,6 +57,181 @@ class LinksScriptTest(unittest.TestCase):
         self.assertEqual(again.returncode, 0)
         claude_md_after = (self.home / ".claude/CLAUDE.md").read_text(encoding="utf-8")
         self.assertEqual(claude_md_after.count("kevin/global-rules.md"), 1)
+
+    def test_router_creates_settings_and_removes_empty_events(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        missing = self.run_links("status", "skill-router")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("未安装", missing.stdout)
+        self.assertEqual(self.run_links("install", "skill-router").returncode, 0)
+        self.assertFalse(settings.exists())
+
+        result = self.run_links("install", "skill-router", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        command = {"type": "command", "command": f'python3 "{REPO_ROOT / "kevin/hooks/skill_router.py"}"'}
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), {"hooks": {
+            "SessionStart": [{"matcher": "startup|clear|compact", "hooks": [command]}],
+            "UserPromptSubmit": [{"hooks": [command]}],
+            "PostToolUse": [{"matcher": "Read|Grep|Glob|Bash|Skill|Agent|Task", "hooks": [command]}],
+        }})
+        self.assertEqual(self.run_links("status", "skill-router").returncode, 0)
+        result = self.run_links("disable", "skill-router", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), {})
+        self.assertEqual(self.run_links("status", "skill-router").returncode, 1)
+
+    def test_router_preserves_foreign_settings_and_backs_up_on_each_write(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        settings.parent.mkdir()
+        other = {"type": "command", "command": "echo 他人的 hook"}
+        foreign = {
+            "env": {"EXAMPLE": "中文"},
+            "permissions": {"allow": ["Read"]},
+            "model": "sonnet",
+            "hooks": {
+                "SessionStart": [{"matcher": "resume", "hooks": [other]}],
+                "PostToolUse": [{"matcher": "Read", "hooks": [other]}],
+                "PreToolUse": [{"matcher": "Bash", "hooks": [other]}],
+                "Stop": [],
+            },
+        }
+        old_path = self.home / "旧目录" / "skill_router.py"
+        old_path.parent.mkdir()
+        old_path.symlink_to(REPO_ROOT / "kevin/hooks/skill_router.py")
+        application_settings = json.loads(json.dumps(foreign))
+        application_settings["hooks"]["PostToolUse"][0]["hooks"].append(
+            {"type": "command", "command": f"python3 '{old_path}'"}
+        )
+        initial = json.dumps(application_settings)
+        settings.write_text(initial, encoding="utf-8")
+        status = self.run_links("status", "skill-router")
+        self.assertEqual(status.returncode, 1)
+        self.assertIn("需修复", status.stdout)
+
+        result = self.run_links("install", "skill-router", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        installed = settings.read_text(encoding="utf-8")
+        self.assertIn('  "env": {\n    "EXAMPLE": "中文"', installed)
+        self.assertEqual(installed.count("skill_router.py"), 3)
+        self.assertNotIn(str(old_path), installed)
+        ready = self.run_links("status", "skill-router")
+        self.assertEqual(ready.returncode, 0, ready.stdout)
+        self.assertEqual(self.run_links("install", "skill-router", "--apply").returncode, 0)
+        self.assertEqual(self.run_links("disable", "skill-router").returncode, 0)
+        self.assertEqual(settings.read_text(encoding="utf-8"), installed)
+        backups = sorted(settings.parent.glob("settings.json.bak-*"))
+        self.assertEqual([p.read_text(encoding="utf-8") for p in backups], [initial])
+
+        result = self.run_links("disable", "skill-router", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), foreign)
+        backups = sorted(settings.parent.glob("settings.json.bak-*"))
+        self.assertEqual([p.read_text(encoding="utf-8") for p in backups], [initial, installed])
+        disabled = settings.read_bytes()
+        self.assertEqual(self.run_links("disable", "skill-router", "--apply").returncode, 0)
+        self.assertEqual(settings.read_bytes(), disabled)
+        self.assertEqual(sorted(settings.parent.glob("settings.json.bak-*")), backups)
+
+    def test_router_same_filename_in_foreign_commands_is_preserved(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        settings.parent.mkdir()
+        other = [
+            {"type": "command", "command": 'python3 "/different checkout/skill_router.py"'},
+            {"type": "command", "command": f'echo "{REPO_ROOT / "kevin/hooks/skill_router.py"}"'},
+        ]
+        original = {"hooks": {"PostToolUse": [{"matcher": "Read", "hooks": other}]}}
+        settings.write_text(json.dumps(original), encoding="utf-8")
+        status = self.run_links("status", "skill-router")
+        self.assertEqual(status.returncode, 1)
+        self.assertIn("未安装", status.stdout)
+        self.assertEqual(self.run_links("install", "skill-router", "--apply").returncode, 0)
+        self.assertEqual(self.run_links("disable", "skill-router", "--apply").returncode, 0)
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), original)
+
+    def test_router_repairs_matcher_when_all_three_commands_exist(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        self.assertEqual(self.run_links("install", "skill-router", "--apply").returncode, 0)
+        expected = json.loads(settings.read_text(encoding="utf-8"))
+        wrong = json.loads(json.dumps(expected))
+        wrong["hooks"]["SessionStart"][0]["matcher"] = "resume"
+        wrong["hooks"]["UserPromptSubmit"][0]["matcher"] = "Read"
+        wrong["hooks"]["PostToolUse"].append(wrong["hooks"]["PostToolUse"][0])
+        settings.write_text(json.dumps(wrong), encoding="utf-8")
+        status = self.run_links("status", "skill-router")
+        self.assertEqual(status.returncode, 1)
+        self.assertIn("需修复", status.stdout)
+        self.assertEqual(self.run_links("install", "skill-router", "--apply").returncode, 0)
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), expected)
+
+    def test_router_retries_once_when_settings_change_during_save(self) -> None:
+        settings_dir = self.home / ".claude"
+        settings_dir.mkdir()
+        original_backup = links._backup
+        for changes in (1, 2):
+            with self.subTest(changes=changes), tempfile.TemporaryDirectory(dir=settings_dir) as case:
+                settings = Path(case) / "settings.json"
+                settings.write_bytes(b'{"model":"initial"}\n')
+                versions = [f'{{"model":"external-{i}"}}\r\n'.encode() for i in range(changes)]
+                edits = iter(versions)
+
+                def external_edit(path: Path) -> Path:
+                    backup = original_backup(path)
+                    if next_version := next(edits, None):
+                        path.write_bytes(next_version)
+                    return backup
+
+                with (
+                    patch.object(links, "dest_path", return_value=settings),
+                    patch.object(links, "_backup", side_effect=external_edit),
+                    patch.dict(os.environ, {"HOME": str(self.home)}),
+                    redirect_stdout(StringIO()) as output,
+                ):
+                    code = links.main(["install", "skill-router", "--apply"])
+                backups = list(settings.parent.glob("settings.json.bak-*"))
+                if changes == 1:
+                    self.assertEqual(code, 0, output.getvalue())
+                    installed = json.loads(settings.read_bytes())
+                    self.assertEqual(installed["model"], "external-0")
+                    self.assertIn("SessionStart", installed["hooks"])
+                    self.assertEqual([p.read_bytes() for p in backups], versions)
+                else:
+                    self.assertEqual(code, 1, output.getvalue())
+                    self.assertIn("冲突", output.getvalue())
+                    self.assertEqual(settings.read_bytes(), versions[-1])
+                    self.assertEqual(backups, [])
+
+    def test_router_recovers_when_settings_are_removed_before_backup(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        settings.parent.mkdir()
+        settings.write_bytes(b'{"model":"removed"}')
+        original_backup = links._backup
+
+        def external_remove(path: Path) -> Path:
+            path.unlink()
+            return original_backup(path)
+
+        with (
+            patch.object(links, "dest_path", return_value=settings),
+            patch.object(links, "_backup", side_effect=external_remove),
+            patch.dict(os.environ, {"HOME": str(self.home)}),
+            redirect_stdout(StringIO()) as output,
+        ):
+            code = links.main(["install", "skill-router", "--apply"])
+        self.assertEqual(code, 0, output.getvalue())
+        self.assertEqual(set(json.loads(settings.read_bytes())), {"hooks"})
+        self.assertEqual(list(settings.parent.glob("settings.json.bak-*")), [])
+
+    def test_router_keeps_invalid_settings_intact(self) -> None:
+        settings = self.home / ".claude/settings.json"
+        settings.parent.mkdir()
+        for content in ('{"hooks":', '{"hooks":{"SessionStart":{}}}'):
+            with self.subTest(content=content):
+                settings.write_text(content, encoding="utf-8")
+                for command in ("install", "disable"):
+                    result = self.run_links(command, "skill-router", "--apply")
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertEqual(settings.read_text(encoding="utf-8"), content)
+        self.assertEqual(list(settings.parent.glob("settings.json.bak-*")), [])
 
     def test_existing_file_is_never_overwritten(self) -> None:
         agents = self.home / ".codex/AGENTS.md"

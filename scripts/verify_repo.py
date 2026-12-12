@@ -56,7 +56,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    ok = True
+    print("==> 检查 Skill 引用名", flush=True)
+    rename_check = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/rename_skill_refs.py"), "--check"],
+        cwd=REPO_ROOT,
+        check=False,
+    )
+    ok = rename_check.returncode == 0
 
     root_tests = REPO_ROOT / "tests"
     if root_tests.is_dir() and not _run_unittest_dir(root_tests, "collection"):

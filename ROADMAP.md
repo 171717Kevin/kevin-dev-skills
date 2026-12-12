@@ -19,9 +19,7 @@
   - 复查条件：派给 Codex 后干等、看不到进度，让你明显难受过。
 - [ ] **oil-govern 的分支看板**：用大白话说明每条分支在哪、安不安全。需要时再装 oil-govern，或只借这一块。
   - 复查条件：本地同时有 3 条以上没合并的分支或 worktree，或者搞不清某条分支能不能删；或者某个项目发布后进入长期维护，想做一次体检（精简项目里的 AI 规范、拆慢测试、加防退化检查）。
-- [ ] **oil-refactor**：真要做大重构时再装。
-  - 复查条件：要做一次跨多个文件、不改功能的重构。不要在发布前做，等发布稳定后再说。
-- [ ] **以后再写开发类 skill**：放 `kevin/skills/`，不和原有的重名；在 `scripts/links.py` 清单里加两行，`tests/test_own_config.py` 会自动检查名字和链接。（2026-12-12 盘点过本机：只有 version-planner 是自写的，已并入；`write-a-prd` 不是自写的，留在 `~/.agents/skills`。）
+- [ ] **以后再写开发类 skill**：放 `kevin/skills/`，不和原有的重名；在 `scripts/links.py` 清单里加两行，`tests/test_own_config.py` 会自动检查名字和链接。（2026-12-12 盘点过本机：只有 version-planner 是自写的，已并入；`write-a-prd` 不是自写的，已删除。）
 
 ## 暂不需要
 
@@ -45,6 +43,7 @@
 - [x] oil-research 的查证规则（信源分级、时效、置信度、链接和日期）摘进 kevin-prior-art-research；另借鉴 Spec Kit、superpowers、BMAD 等的做法，调研报告：`docs/research/2026-12-12-两个自写skill的同类参考.md`（2026-12-12）
 - [x] kevin-delegate 续接 Codex 会话时保留模型和推理强度（2026-12-12）
 - [x] 安装、停用、核对链接改用 `scripts/links.py`，ROADMAP 的表由它生成（2026-12-12）
+- [x] 把 `kevin-refactor` 和 Claude Code 的 `skill-router` 加入安装清单。
 - [x] 「用简体中文回复」「先查后做」并进 `kevin/global-rules.md`，Codex 和 Claude 共用；`~/.claude/CLAUDE.md` 只剩引用那一行（改前备份为同目录的 `CLAUDE.md.bak-20261212-135457`）（2026-12-12）
 - [x] 自写的 version-planner 并进 kevin-product-build-workflow（`references/version-planning.md`）；原目录挪到备份目录，删掉了 `~/.agents/skills/version-planner` 这条指向它的链接（2026-12-12）
 - [x] 本仓库装了 pre-push 钩子（`.git/hooks/pre-push` → `scripts/prepush_check.py`，只在本机）（2026-12-12）
@@ -86,21 +85,38 @@ python3 scripts/verify_repo.py
 - Claude Code 命令行里的那份：停用 `claude plugin disable superpowers@claude-plugins-official`；恢复 `claude plugin enable superpowers@claude-plugins-official`。
 - 桌面 App 里「Anthropic Directory」的那份：在 App 的插件设置里开关。
 
+### 和 kevin 系列抢活、已删除或关闭的项（2026-12-12）
+
+本机文件，已永久删除（工具本身没装，不会被自动装回）：
+
+| 原位置 | 为什么删 |
+| --- | --- |
+| `~/.claude/commands/zcf/`（feat、workflow、init-project、bmad-init、git-* 共 8 个命令） | feat、workflow 和 kevin-plan 抢「开发流程」；git-commit 和 App 自带的提交重叠 |
+| `~/.claude/agents/zcf/`（planner、ui-ux-designer、init-architect、get-current-datetime） | planner 和 kevin-plan 抢「拆任务」，init-architect 和 kevin-explore 重叠 |
+| `~/.claude/skills/write-a-prd`、`~/.agents/skills/write-a-prd`（链接） | 不是自写的；写需求由 kevin-product-build-workflow 负责 |
+| `~/.codex/skills/codebase-design` | 和 kevin-refactor、kevin-plan 抢「改模块结构」 |
+| `~/.codex/skills/vibehub` | 描述写着「任何编程任务都用」，每次都抢注意力 |
+
+claude.ai 账号里已在 App 设置中关闭：engineering、product-management、cowork-plugin-management 插件，skill-creator。要恢复就在 App 的插件和 skill 设置里重新打开。
+
+保留：`~/.claude/skills/ego-browser`（目前是失效链接，指向的 `~/.local/share/ego/ego-skills` 不存在，等 ego 重新装好会自动恢复）。
+
 ### 以后迁移到 Orca 时的停用清单
 
-安装位置的唯一来源是 [`scripts/links.py`](scripts/links.py) 里的 `ENTRIES` 清单。**以后新装或移除一个链接，改清单，再用 `python3 scripts/links.py table` 重新生成下面这张表。**
+安装位置的唯一来源是 [`scripts/links.py`](scripts/links.py) 里的 `ENTRIES` 清单。**以后增删安装项，改清单，再用 `python3 scripts/links.py table` 重新生成下面这张表。**
 
-常用命令（`install`、`disable` 不加 `--apply` 只预览；脚本不会覆盖或删除不是它装的文件，改 `~/.claude/CLAUDE.md` 前会自动备份）：
+常用命令（`install`、`disable` 不加 `--apply` 只预览；创建链接时保留已有文件，改 `~/.claude/CLAUDE.md` 或 `~/.claude/settings.json` 前会自动备份）：
 
 ```sh
 python3 scripts/links.py status                          # 逐项核对，顺便提醒失效链接
 python3 scripts/links.py disable kevin-delegate          # 预览停用第 1、2 项
 python3 scripts/links.py disable kevin-delegate --apply  # 真的停用（只删链接）
 python3 scripts/links.py install kevin-delegate --apply  # 恢复
+python3 scripts/links.py install kevin-refactor skill-router --apply  # 安装重构 Skill 与 Claude 提醒
 python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那一侧
 ```
 
-#### 已安装的项目
+#### 安装清单（24 项）
 
 | # | 装在哪里 | 指向 | 方式 |
 | --- | --- | --- | --- |
@@ -114,20 +130,23 @@ python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那�
 | 8 | `~/.codex/skills/kevin-bug-fix` | `~/Projects/kevin-dev-skills/skills/oil-bug-fix` | 符号链接 |
 | 9 | `~/.claude/skills/kevin-code-review` | `~/Projects/kevin-dev-skills/skills/oil-code-review` | 符号链接 |
 | 10 | `~/.codex/skills/kevin-code-review` | `~/Projects/kevin-dev-skills/skills/oil-code-review` | 符号链接 |
-| 11 | `~/.claude/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | 符号链接 |
-| 12 | `~/.codex/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | 符号链接 |
-| 13 | `~/.claude/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | 符号链接 |
-| 14 | `~/.codex/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | 符号链接 |
-| 15 | `~/.claude/agents/explorer.md` | `~/Projects/kevin-dev-skills/kevin/agents/explorer.md` | 符号链接 |
-| 16 | `~/.codex/AGENTS.md` | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 符号链接 |
-| 17 | `~/.claude/CLAUDE.md` | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 引用（文件末尾一行） |
-| 18 | `~/.claude/skills/oil-skill-creator` | `~/Projects/oil-skill-creator` | 符号链接 |
-| 19 | `~/.codex/skills/oil-skill-creator` | `~/Projects/oil-skill-creator` | 符号链接 |
-| 20 | `~/.claude/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme` | 符号链接 |
-| 21 | `~/.codex/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme` | 符号链接 |
+| 11 | `~/.claude/skills/kevin-refactor` | `~/Projects/kevin-dev-skills/skills/oil-refactor` | 符号链接 |
+| 12 | `~/.codex/skills/kevin-refactor` | `~/Projects/kevin-dev-skills/skills/oil-refactor` | 符号链接 |
+| 13 | `~/.claude/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | 符号链接 |
+| 14 | `~/.codex/skills/kevin-product-build-workflow` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-product-build-workflow` | 符号链接 |
+| 15 | `~/.claude/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | 符号链接 |
+| 16 | `~/.codex/skills/kevin-prior-art-research` | `~/Projects/kevin-dev-skills/kevin/skills/kevin-prior-art-research` | 符号链接 |
+| 17 | `~/.claude/agents/explorer.md` | `~/Projects/kevin-dev-skills/kevin/agents/explorer.md` | 符号链接 |
+| 18 | `~/.codex/AGENTS.md` | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 符号链接 |
+| 19 | `~/.claude/CLAUDE.md` | `~/Projects/kevin-dev-skills/kevin/global-rules.md` | 引用（文件末尾一行） |
+| 20 | `~/.claude/settings.json` | `~/Projects/kevin-dev-skills/kevin/hooks/skill_router.py` | 命令 hook |
+| 21 | `~/.claude/skills/oil-skill-creator` | `~/Projects/oil-skill-creator` | 符号链接 |
+| 22 | `~/.codex/skills/oil-skill-creator` | `~/Projects/oil-skill-creator` | 符号链接 |
+| 23 | `~/.claude/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme` | 符号链接 |
+| 24 | `~/.codex/skills/beautify-github-readme` | `~/Projects/beautify-github-readme/skills/beautify-github-readme` | 符号链接 |
 
-- 名字和条目的对应：`kevin-*`、`oil-skill-creator`、`beautify-github-readme` 是 skill（各两项）；`explorer` 是第 15 项；`global-rules` 是第 16、17 项（Codex 的链接和 CLAUDE.md 的引用行）。
-- 第 15、16 项以前的做法是把文件挪到 `*-disabled` 目录，现在统一改成删链接；它们本来就是链接，效果相同，恢复用 `install`。
+- 名字和条目的对应：`kevin-*`、`oil-skill-creator`、`beautify-github-readme` 是 skill（各两项）；`explorer` 是第 17 项，`global-rules` 是第 18、19 项（Codex 的链接和 CLAUDE.md 的引用行），`skill-router` 是第 20 项（Claude Code 的提醒 hook）。
+- 第 17、18 项以前的做法是把文件挪到 `*-disabled` 目录，现在统一改成删链接；它们本来就是链接，效果相同，恢复用 `install`。
 - oil-skill-creator、beautify-github-readme 是原作者仓库直接克隆（没 fork），更新用 `git -C ~/Projects/<仓库> pull`；没克隆时 `install` 会给出克隆命令。
 
 不需要停用的：
@@ -138,7 +157,7 @@ python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那�
 #### 未安装的项目（迁移时不用处理）
 
 - codex-team-mode：`~/.codex/agents/` 目录不存在，没有安装任何角色文件，包括派发守卫 `default.toml`。以后如果装了，在上面的表里补上每个角色文件，停用方式一律是挪到 `~/.codex/agents-disabled/`：`mkdir -p ~/.codex/agents-disabled && mv ~/.codex/agents/default.toml ~/.codex/agents-disabled/`；恢复：`mv ~/.codex/agents-disabled/default.toml ~/.codex/agents/`。
-- oil-research、oil-refactor、oil-govern：只在仓库里，没装。
+- oil-research、oil-govern：只在仓库里，没装。
 
 #### 备份
 
@@ -148,6 +167,11 @@ python3 scripts/links.py disable --host codex --apply    # 只停用 Codex 那�
 #### 建议的停用顺序
 
 1. **如果到时装了 codex-team-mode**：先只挪走 `default.toml`（单独关掉派发守卫，防止 Orca 派出去的 Codex Worker 再派自己的子 Agent）。现在没装，跳过。
-2. **试用 Orca 一段时间**，其他都不动。Orca 的规则是：在自己工作区里的搜索和阅读仍交给自己的子 Agent，所以 explorer（第 15 项）可以继续用。
-3. **再决定是否停用 kevin-delegate**（第 1、2 项，`python3 scripts/links.py disable kevin-delegate --apply`）：Orca 的 orchestration 能取代它的跨工具派活。停用前，先把 `kevin/overrides.md` 第 4、5 节里「派给谁」改成 Orca 的做法，否则 kevin-plan、kevin-bug-fix、kevin-code-review 还会去找 kevin-delegate（找不到时它们会改用宿主自己的子 Agent，不会坏）。
-4. 其余 skill（第 3–14 项）和全局规则（第 16、17 项）管的是「怎么做事」，和用谁派活无关，一般不需要停用。
+2. **试用 Orca 一段时间**，其他都不动。Orca 的规则是：在自己工作区里的搜索和阅读仍交给自己的子 Agent，所以 explorer（第 17 项）可以继续用。
+3. **继续用 kevin-delegate 派活**（第 1、2 项）。用户点名 Orca worker 或 `/orchestration` 时，使用 Orca 的 orchestration。
+4. 其余 skill（第 3–16 项）和全局规则（第 18、19 项）管的是「怎么做事」，和用谁派活无关，一般不需要停用。
+5. **正式迁移到 Orca 后**（换了设备、主要在 Orca 里开发时），派活以 Orca worker 为准：
+   - 停用 kevin-delegate（第 1、2 项）：`python3 scripts/links.py disable kevin-delegate --apply`。
+   - 改 `kevin/global-rules.md` 的「谁来写代码」和「何时开子 Agent」两节：实现、审查交给 Orca worker，删掉「默认用 kevin-delegate 交给 Codex」。
+   - 改 `kevin/overrides.md` 第 4、5 节里派给 Codex 的部分，按 Orca 的 worker 规则重写；kevin-plan、kevin-bug-fix、kevin-code-review 正文里「已安装 kevin-delegate 时……」的分支会自动走「未安装」的退路。
+   - skill-router hook（第 20 项）只在 Claude Code 里生效，Orca 里的 Claude 会话照样适用，可以留着；不想要时 `python3 scripts/links.py disable skill-router --apply`。

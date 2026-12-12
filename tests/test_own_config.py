@@ -113,9 +113,15 @@ class RoutingAndManifestTest(unittest.TestCase):
         self.assertTrue(rows)
         for original, alias, status in rows:
             with self.subTest(original=original):
-                if status == "已安装":
-                    self.assertIn(alias, set(installed))
-                    self.assertTrue(installed[alias][0].source.endswith(f"skills/{original}"))
+                if status.startswith("已安装"):
+                    expected_source = (
+                        "repo:kevin/skills/kevin-prior-art-research" if original == "oil-research"
+                        else f"repo:skills/{original}"
+                    )
+                    if original == "oil-research":
+                        self.assertIn("模式 B", status)
+                    self.assertIn(alias, installed)
+                    self.assertEqual({entry.source for entry in installed[alias]}, {expected_source})
                 else:
                     self.assertNotIn(original, installed)
 

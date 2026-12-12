@@ -1,6 +1,6 @@
 # kevin-dev-skills 覆盖规则（优先级最高）
 
-本文件是 kevin-dev-skills 自己的规则，5 个已安装的 Skill 共用这一份（各 Skill 的 `references/kevin-overrides.md` 都是指向这里的链接）。作者原文件里和这里冲突的说法，一律以这里为准。
+本文件是 kevin-dev-skills 自己的规则，所有从上游改名来的 Skill 共用这一份（各 Skill 的 `references/kevin-overrides.md` 都是指向这里的链接）。作者原文件里和这里冲突的说法，一律以这里为准。
 
 优先级：用户本次的明确要求 > 本文件 > 仓库 `AGENTS.md` 等项目约定 > 各 Skill 原文的默认做法。
 
@@ -13,8 +13,8 @@
 | `oil-plan` | kevin-plan | 已安装 |
 | `oil-bug-fix` | kevin-bug-fix | 已安装 |
 | `oil-code-review` | kevin-code-review | 已安装 |
-| `oil-research` | —— | 未安装 |
-| `oil-refactor` | —— | 未安装 |
+| `oil-research` | kevin-prior-art-research | 已安装，用模式 B（技术参考） |
+| `oil-refactor` | kevin-refactor | 已安装 |
 | `oil-govern` | —— | 未安装 |
 
 **脚本和配置里的名字不改，照原文用：**
@@ -25,8 +25,6 @@
 
 **原文建议转去未安装的 Skill 时：**
 
-- 转 `oil-research`：有 kevin-prior-art-research 就用它（模式 B：技术参考）；没有就自己查官方文档和一手资料，附链接和日期。
-- 转 `oil-refactor`：按 kevin-plan 处理，并告诉用户「这是不改功能的重构，没装专门的重构 Skill，改前改后靠测试证明行为一样」。
 - 转 `oil-govern`（清理 worktree、分支、缓存、写自动检查）：只读列出清单给用户，每一项等用户决定，不自己删。
 
 ## 2. 和其他 Skill 同时命中时
@@ -52,7 +50,7 @@
 
 | 任务 | 派给谁 | 模型与推理强度 | 权限 |
 | --- | --- | --- | --- |
-| 小查找（3 个以内已知文件） | 主 Agent 自己 | —— | —— |
+| 小查找（没到全局规则的摸底门槛） | 主 Agent 自己 | —— | —— |
 | 大范围摸底 | Claude 子 Agent `explorer`（已安装时），按 kevin-explore 的规则，每路 8–12 步 | Haiku（写在 explorer 的角色文件里） | 只读 |
 | 方案确定后的实现 | Codex：`--role implement` | 跟随 Codex 默认 | 可写，只限契约里允许的文件 |
 | 代码审查 | Codex：`--role review` | 跟随 Codex 默认 | 只读 |
@@ -60,7 +58,7 @@
 | 卡住的问题 | `--role diagnose` 两路：一路 Codex，一路 Claude 全新子 Agent | Codex 那路跟随默认 | 只读 |
 | 产品取舍、最终验收、提交与合并 | 主 Agent，并问用户 | —— | —— |
 
-**派给 Codex 时不传 `--model`、`--effort`**：跟随 `~/.codex/config.toml` 的默认值（2026-12-12 时为 gpt-6.2-sol、high），要换模型只改那一处。kevin-delegate 的配置里也不存默认模型。Claude 子 Agent 只能用 Claude 模型，表里没写的沿用宿主默认。
+**派给 Codex 时不传 `--model`、`--effort`**：跟随 `~/.codex/config.toml` 里 `model` 和 `model_reasoning_effort` 两行的默认值（不在这里抄具体值，免得过期），要换模型只改那一处。kevin-delegate 的配置里也不存默认模型。Claude 子 Agent 只能用 Claude 模型，表里没写的沿用宿主默认。
 
 在 Codex 里当主 Agent 时：没有 `explorer`，摸底用 Codex 自己的子 Agent，能指定模型时用 gpt-6-luna、medium；不能指定就主 Agent 自己查。需要 Claude 帮忙时用 `--runner claude`。
 

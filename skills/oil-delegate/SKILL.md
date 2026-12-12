@@ -1,12 +1,12 @@
 ---
 name: kevin-delegate
-description: "把边界清楚的任务委托给外部 CLI Agent（cc/wb/agy/codex/cursor/opencode/dsh/grok/kimi），返回结构化结果、续接原会话并按角色记忆执行器与模型。明确要求 oil-delegate 或调用上述 CLI 时使用；不用于普通问答或显式 /codex。"
+description: "把边界清楚的任务委托给外部 CLI Agent（cc/wb/agy/codex/cursor/opencode/dsh/grok/kimi），返回结构化结果、续接原会话并按角色记忆执行器与模型。明确要求 kevin-delegate 或调用上述 CLI 时使用；kevin-plan、kevin-bug-fix、kevin-code-review 按规则派活（实现、审查、挑刺、会诊）时也使用；不用于普通问答或显式 /codex。"
 license: MIT
 metadata:
   version: "0.8.1"
 ---
 
-# oil-delegate
+# kevin-delegate
 
 先读 [references/kevin-overrides.md](references/kevin-overrides.md)，其中的规则优先级最高。
 
@@ -92,7 +92,7 @@ DELEGATE run --runner <名称> \
 
 ### 按角色委托
 
-`oil-plan`、`oil-code-review`、`oil-bug-fix` 按用途委托时使用 `--role`，由用户保存的偏好决定交给谁：
+`kevin-plan`、`kevin-code-review`、`kevin-bug-fix` 按用途委托时使用 `--role`，由用户保存的偏好决定交给谁：
 
 | 角色 | 用途 | 权限 |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ DELEGATE run --role review --workspace "<项目绝对路径>" --prompt "<审查�
 - 返回 `USE_HOST`（退出码 13）：用户偏好由当前 Agent 自己做。改用宿主的全新子 Agent，按角色权限完成，不调用外部 CLI。
 - 显式传 `--runner` 时以它为准，权限仍由角色决定。
 - 用户说“以后 review 都用 codex”这类话时，直接用 `config --set-role` 保存；`--set-role review=ask` 清除。`review` 或 `critique` 与 `implement` 选了同一个 runner 时，配置结果会带 `warnings`，转告用户换一个更能保证独立视角。
-- 角色偏好是个人配置，保存在 oil-delegate 自己的配置目录，不写进项目文件。
+- 角色偏好是个人配置，保存在 kevin-delegate 自己的配置目录，不写进项目文件。
 
 ### 3. 续接原会话
 

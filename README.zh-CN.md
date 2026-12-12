@@ -19,6 +19,7 @@
 | [kevin-delegate](skills/oil-delegate/SKILL.md) | 把范围明确的任务交给 Codex 等外部 CLI Agent，并把结果带回当前会话。 |
 | [kevin-bug-fix](skills/oil-bug-fix/SKILL.md) | 复现原因不明的缺陷，找到根因，排查同类问题。 |
 | [kevin-code-review](skills/oil-code-review/SKILL.md) | 交付前查改动是否越界、验证是否充分。高风险改动交给独立 Agent 审查。 |
+| [kevin-refactor](skills/oil-refactor/SKILL.md) | 拆分和整理代码结构，验证改动前后外部行为一致。 |
 
 <p align="center">
   <img src="./assets/readme/kevin-workflow.zh-CN.svg" width="100%" alt="常规新项目前期准备。用 BRIEF.md 定义用户、痛点、约束和范围。用 LANDSCAPE.md 对比方案、核对信源日期和证据等级，再决定继续、转向、fork 或放弃。确认继续后，用 SPEC.md 定 MVP 优先级、场景和验收标准，用 DESIGN.md 定流程、线框、组件和页面状态。">
@@ -26,22 +27,23 @@
 
 ## 安装
 
-把七个 Skill 用符号链接装进 Claude Code 和 Codex，更新仓库即可更新已链接的 Skill。辅助脚本需要 Python 3.10+ 和 Git。`kevin-delegate` 还需要至少一个已安装并登录的外部 CLI Agent，例如 Codex。
+把八个 Skill 用符号链接装进 Claude Code 和 Codex，更新仓库即可更新已链接的 Skill。辅助脚本需要 Python 3.10+ 和 Git。`kevin-delegate` 还需要至少一个已安装并登录的外部 CLI Agent，例如 Codex。
 
-首次使用时先克隆这个 fork，已有仓库就跳过克隆。`scripts/links.py` 按清单建链接：不加 `--apply` 只预览，已有的文件或别处的链接一律不覆盖。
+首次使用时先克隆这个 fork，已有仓库就跳过克隆。`scripts/links.py` 按清单安装。不加 `--apply` 只预览。创建符号链接时，保留已有文件和指向别处的链接。
 
 ```sh
 mkdir -p "$HOME/Projects"
 git clone https://github.com/171717Kevin/kevin-dev-skills.git "$HOME/Projects/kevin-dev-skills"
 
 cd "$HOME/Projects/kevin-dev-skills"
-python3 scripts/links.py install kevin-explore kevin-plan kevin-delegate kevin-bug-fix kevin-code-review kevin-product-build-workflow kevin-prior-art-research --apply
+python3 scripts/links.py install kevin-explore kevin-plan kevin-delegate kevin-bug-fix kevin-code-review kevin-refactor kevin-product-build-workflow kevin-prior-art-research --apply
 python3 scripts/links.py status
 ```
 
-下面的额外配置也在同一份清单里，可以按需启用，例如 `python3 scripts/links.py install explorer --apply`。不带名字运行 `install` 会装全部 21 项。停用用 `disable`，完整列表见 [ROADMAP.md](ROADMAP.md)。
+下面的额外配置也在同一份清单里，可以按需启用，例如 `python3 scripts/links.py install explorer --apply`。不带名字运行 `install` 会装全部 24 项。停用用 `disable`，完整列表见 [ROADMAP.md](ROADMAP.md)。
 
 - **Claude Code。** 把 [`kevin/agents/explorer.md`](kevin/agents/explorer.md) 链接到 `~/.claude/agents/explorer.md`，用于只读摸底（`explorer`）。在 `~/.claude/CLAUDE.md` 末尾追加 `@~/Projects/kevin-dev-skills/kevin/global-rules.md`，加载共用的任务路由规则（`global-rules --host claude`，改文件前自动备份）。
+- **Claude Code Skill 路由提醒。** 运行 `python3 scripts/links.py install skill-router --apply`，开启会话启动和工具使用过程中的提醒。修改 `~/.claude/settings.json` 前会自动备份。
 - **Codex。** 首次配置时，把 [`kevin/global-rules.md`](kevin/global-rules.md) 链接到 `~/.codex/AGENTS.md`。如果文件已有自己的指令，脚本会报冲突而不覆盖，这时保留这些指令，再把规则手动加进去。
 - **独立工具。** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) 和 [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) 都从各自的上游仓库安装到两个宿主。先克隆到 `~/Projects`，缺少时脚本会给出克隆命令。
 
@@ -62,7 +64,7 @@ python3 scripts/links.py status
 <details>
 <summary>验证仓库与同步上游</summary>
 
-来自上游的 Skill 在 `skills/oil-*` 下沿用原目录名，方便同步。`oil-research`、`oil-refactor` 和 `oil-govern` 一并保留在仓库中，安装脚本只链接上表中的 Skill。
+来自上游的 Skill 在 `skills/oil-*` 下沿用原目录名，方便同步。`oil-research` 和 `oil-govern` 一并保留在仓库中，安装脚本只链接上表中的 Skill。
 
 在仓库目录运行验证：
 

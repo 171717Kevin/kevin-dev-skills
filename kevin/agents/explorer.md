@@ -1,6 +1,6 @@
 ---
 name: explorer
-description: 只读代码摸底：在较大的仓库里找主要文件、入口、调用路径、可复用组件和测试命令。主 Agent 需要大范围摸底（预计读 6 个以上文件或跨多个目录）时使用；只查一两个已知文件时不要用。
+description: 只读代码摸底：在较大的仓库里找主要文件、入口、调用路径、可复用组件和测试命令。由 kevin-explore 在需要并行摸底时派出；要不要派由 kevin-explore 决定，主 Agent 不绕过它直接派。
 model: haiku
 disallowedTools: Edit, Write, NotebookEdit
 maxTurns: 15

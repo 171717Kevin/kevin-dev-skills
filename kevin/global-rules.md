@@ -18,7 +18,9 @@
 | 新建、评审、整改 Skill | oil-skill-creator |
 | 美化或审查 GitHub README，做 README 头图、配图 | beautify-github-readme |
 
-其他开发类 skill（superpowers、engineering 插件、skill-creator 等）和上表同时命中时，用上表的。
+其他开发类 skill 和上表同时命中时，用上表的。已知重叠的有：内置的 code-review、simplify、security-review；engineering 插件（debug、code-review、architecture、system-design、testing-strategy、tech-debt）；product-management 插件的 write-spec、brainstorm、product-brainstorming；Anthropic 的 skill-creator；superpowers。用户用斜杠命令点名它们时，以点名为准。
+
+**摸底门槛（只有这一个数）**：一个回合里读文件和搜索合计到第 4 次还没锁定目标，或者要跨目录摸底，就调用 kevin-explore。用哪一档、要不要派 explorer 子 Agent，由 kevin-explore 决定。交接材料或用户给的可疑文件只当线索，不算「已知」。Claude Code 里的提醒 hook 按同一个数提醒。
 
 只有两种情况可以不走 skill：纯问答；或者只有一处改动、只动一个文件、几行以内、原因和改法都清楚。一次要改好几项（例如「W1–W8 都改」）、跨多个文件，或者是别的会话交接过来的一批任务，都不算小改动，先走 kevin-plan。kevin-plan 自己会按 L1 / L2 / L3 定轻重，小改动走 L1，不会小事大做。
 
@@ -31,6 +33,12 @@
 - 用户说「你自己做」，或者 Codex 不可用时，主 Agent 自己做，并说明原因。
 - 在 Codex 里当主 Agent 时，实现由 Codex 自己做，这一节不适用。
 - 派给谁、用什么模型的细节，见 `~/Projects/kevin-dev-skills/kevin/overrides.md` 第 5 节。
+
+## 何时开子 Agent
+
+- kevin 系列 skill 正文要求开子 Agent（如 explorer、全新只读子 Agent）时，视为用户已明确要求，直接开。
+- 宿主开不了时，按该 skill 写的退路做。
+- 在 Orca 里：试用期间派活仍用 kevin-delegate，用户点名 Orca worker 或 `/orchestration` 时才用 Orca。正式迁移到 Orca 后，派活以 Orca worker 为准，按 ROADMAP「以后迁移到 Orca 时的停用清单」停用重叠的部分。
 
 ## 先拿证据，再说完成
 

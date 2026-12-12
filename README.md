@@ -19,6 +19,7 @@ Development skills for Claude Code and Codex. Pick a skill when you need to star
 | [kevin-delegate](skills/oil-delegate/SKILL.md) | Hand a scoped task to an external CLI agent such as Codex and bring the result back to the current session. |
 | [kevin-bug-fix](skills/oil-bug-fix/SKILL.md) | Reproduce a bug with an unknown cause, find its source, and check for similar cases. |
 | [kevin-code-review](skills/oil-code-review/SKILL.md) | Check the diff against scope and verify the evidence before delivery. Use an independent reviewer for high-risk changes. |
+| [kevin-refactor](skills/oil-refactor/SKILL.md) | Restructure code while preserving external behavior, then verify equivalence. |
 
 <p align="center">
   <img src="./assets/readme/kevin-workflow.svg" width="100%" alt="A standard new-product workflow. Define users, pain points, constraints, and scope in BRIEF.md. In LANDSCAPE.md, compare alternatives, check links, dates, and evidence strength, then decide whether to proceed, pivot, fork, or stop. If proceeding, define priorities, scenarios, and acceptance criteria in SPEC.md. Use DESIGN.md for flows, wireframes, components, and page states before technical planning.">
@@ -26,22 +27,23 @@ Development skills for Claude Code and Codex. Pick a skill when you need to star
 
 ## Install
 
-The seven skills are symlinked into Claude Code and Codex, so updating the checkout updates the linked skills. The helper scripts require Python 3.10+ and Git. `kevin-delegate` also needs an installed and signed-in external CLI agent, such as Codex.
+The eight skills are symlinked into Claude Code and Codex, so updating the checkout updates the linked skills. The helper scripts require Python 3.10+ and Git. `kevin-delegate` also needs an installed and signed-in external CLI agent, such as Codex.
 
-For a fresh checkout, clone the fork first; skip the clone if you already have one. `scripts/links.py` creates the links from a manifest. Without `--apply` it only previews, and it never overwrites an existing file or a link that points elsewhere.
+For a fresh checkout, clone the fork first; skip the clone if you already have one. `scripts/links.py` reads the install manifest. Without `--apply` it only previews. When creating symlinks it leaves existing files and links to other targets intact.
 
 ```sh
 mkdir -p "$HOME/Projects"
 git clone https://github.com/171717Kevin/kevin-dev-skills.git "$HOME/Projects/kevin-dev-skills"
 
 cd "$HOME/Projects/kevin-dev-skills"
-python3 scripts/links.py install kevin-explore kevin-plan kevin-delegate kevin-bug-fix kevin-code-review kevin-product-build-workflow kevin-prior-art-research --apply
+python3 scripts/links.py install kevin-explore kevin-plan kevin-delegate kevin-bug-fix kevin-code-review kevin-refactor kevin-product-build-workflow kevin-prior-art-research --apply
 python3 scripts/links.py status
 ```
 
-The optional host setup below is in the same manifest, for example `python3 scripts/links.py install explorer --apply`. Running `install` without names installs all 21 entries. Use `disable` to turn entries off; [ROADMAP.md](ROADMAP.md) lists them all.
+The optional host setup below is in the same manifest, for example `python3 scripts/links.py install explorer --apply`. Running `install` without names installs all 24 entries. Use `disable` to turn entries off; [ROADMAP.md](ROADMAP.md) lists them all.
 
 - **Claude Code.** Link [`kevin/agents/explorer.md`](kevin/agents/explorer.md) to `~/.claude/agents/explorer.md` for read-only code exploration (`explorer`). Add `@~/Projects/kevin-dev-skills/kevin/global-rules.md` to the end of `~/.claude/CLAUDE.md` to load the shared routing rules (`global-rules --host claude`; the script backs up the file first).
+- **Claude Code skill router.** Run `python3 scripts/links.py install skill-router --apply` to enable reminders at session start and during tool use. Changes to `~/.claude/settings.json` are backed up automatically.
 - **Codex.** For a fresh setup, link [`kevin/global-rules.md`](kevin/global-rules.md) to `~/.codex/AGENTS.md`. If the file already contains your own instructions, the script reports a conflict instead of overwriting it; keep them and add the rules manually.
 - **Separate tools.** [oil-skill-creator](https://github.com/oil-oil/oil-skill-creator) and [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme) are installed in both hosts from their own upstream checkouts. Clone them into `~/Projects` first; the script prints the clone command when one is missing.
 
@@ -62,7 +64,7 @@ Before delivery, review the changes with kevin-code-review and show me the check
 <details>
 <summary>Verify the repository and sync upstream</summary>
 
-Upstream skills keep their original paths under `skills/oil-*` to simplify syncs. `oil-research`, `oil-refactor`, and `oil-govern` stay in the repository. The install script links the skills in the table above.
+Upstream skills keep their original paths under `skills/oil-*` to simplify syncs. `oil-research` and `oil-govern` stay in the repository. The install script links the skills in the table above.
 
 Run the repository checks from the checkout:
 
