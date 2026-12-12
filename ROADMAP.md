@@ -18,15 +18,17 @@
 - [ ] **OpenAI 官方的 Codex 插件**（[openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc)）：派给 Codex 后只能干等很难受时再装，只手动用 `/codex:review` 和 `/codex:adversarial-review`。注意它的 codex-rescue 子 Agent 会主动接活，可能和 kevin-delegate 抢。
   - 复查条件：派给 Codex 后干等、看不到进度，让你明显难受过。
 - [ ] **oil-govern 的分支看板**：用大白话说明每条分支在哪、安不安全。需要时再装 oil-govern，或只借这一块。
-  - 复查条件：本地同时有 3 条以上没合并的分支或 worktree，或者搞不清某条分支能不能删。
+  - 复查条件：本地同时有 3 条以上没合并的分支或 worktree，或者搞不清某条分支能不能删；或者某个项目发布后进入长期维护，想做一次体检（精简项目里的 AI 规范、拆慢测试、加防退化检查）。
 - [ ] **oil-refactor**：真要做大重构时再装。
-  - 复查条件：要做一次跨多个文件、不改功能的重构。
+  - 复查条件：要做一次跨多个文件、不改功能的重构。不要在发布前做，等发布稳定后再说。
 - [ ] **以后再写开发类 skill**：放 `kevin/skills/`，不和原有的重名；在 `scripts/links.py` 清单里加两行，`tests/test_own_config.py` 会自动检查名字和链接。（2026-12-12 盘点过本机：只有 version-planner 是自写的，已并入；`write-a-prd` 不是自写的，留在 `~/.agents/skills`。）
 
 ## 暂不需要
 
 - superpowers：已停用（见下面「停用与恢复」）。真正丢掉的只有进度账本，已用覆盖规则补上。
 - `codex mcp-server`：OpenAI 已移除这个命令。
+- oil-research：和 kevin-prior-art-research 重叠，覆盖规则第 1 节已写好遇到它时改用谁。
+- 装 skill 不分项目阶段：链接一装，所有项目立刻都能用，所以只看它现在有没有用、会不会和已装的抢活，不用等某个项目开发完。
 
 ## 已完成
 
