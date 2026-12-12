@@ -6,6 +6,8 @@
 2. 这些提交的作者和提交者邮箱是不是 GitHub noreply；
 3. 跑测试：默认只跑根目录 tests/（几秒）；加 --full 跑 scripts/verify_repo.py（约 2–3 分钟）。
 
+另外按 ROADMAP「之后再说」里的「下次复查」一行，到日期或派活记录够数时提醒一句（不拦推送）。
+
 用法：
   python3 scripts/prepush_check.py              # 对比 origin/main
   python3 scripts/prepush_check.py --full
@@ -18,7 +20,9 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import getpass
+import os
 import re
 import subprocess
 import sys
@@ -75,6 +79,30 @@ def check_emails(base: str) -> list[str]:
     return problems
 
 
+REVIEW_DATE_RE = re.compile(r"下次复查：(\d{4}-\d{2}-\d{2})")
+REVIEW_RUNS_RE = re.compile(r"派活记录满 (\d+) 条")
+
+
+def delegate_run_count() -> int:
+    state = os.environ.get("OIL_DELEGATE_HOME") or str(Path.home() / ".oil-delegate")
+    runs = Path(state).expanduser() / "runs"
+    return sum(1 for p in runs.iterdir() if p.is_dir()) if runs.is_dir() else 0
+
+
+def review_reminder(roadmap: str, today: dt.date, runs: int) -> str | None:
+    """到了 ROADMAP 写的复查日期或派活条数，返回提醒；否则返回 None。"""
+    reasons = []
+    date = REVIEW_DATE_RE.search(roadmap)
+    if date and today >= dt.date.fromisoformat(date.group(1)):
+        reasons.append(f"已到复查日期 {date.group(1)}")
+    limit = REVIEW_RUNS_RE.search(roadmap)
+    if limit and runs >= int(limit.group(1)):
+        reasons.append(f"派活记录已有 {runs} 条（门槛 {limit.group(1)}）")
+    if not reasons:
+        return None
+    return "该复查 ROADMAP「之后再说」了：" + "；".join(reasons) + "。处理完把日期和条数往后调。"
+
+
 def run_tests(full: bool) -> bool:
     if full:
         cmd = [sys.executable, "scripts/verify_repo.py"]
@@ -100,6 +128,12 @@ def main(argv: list[str] | None = None) -> int:
         print("  ✓ 没发现本机路径、敏感词，邮箱都是 noreply")
 
     tests_ok = run_tests(args.full)
+
+    roadmap = REPO_ROOT / "ROADMAP.md"
+    if roadmap.is_file():
+        note = review_reminder(roadmap.read_text(encoding="utf-8"), dt.date.today(), delegate_run_count())
+        if note:
+            print(f"\n提醒：{note}")
     ok = not problems and tests_ok
     print("\n可以推送" if ok else "\n先处理上面的问题再推送")
     return 0 if ok else 1
