@@ -189,6 +189,14 @@ class DelegateTestCase(unittest.TestCase):
         env = self.base_env()
         for key in remove_env or []:
             env.pop(key, None)
+            # 模拟「没装这个 CLI」：同时去掉 PATH 里含真实程序的目录，免得测到本机真装的版本
+            runner = key.removeprefix("OIL_DELEGATE_").removesuffix("_BIN").lower()
+            names = DELEGATE.RUNNER_BINARIES.get(runner, ())
+            env["PATH"] = os.pathsep.join(
+                d
+                for d in env.get("PATH", "").split(os.pathsep)
+                if not any((Path(d) / name).exists() for name in names)
+            )
         env.update(extra_env or {})
         return subprocess.run(
             [sys.executable, str(SCRIPT_PATH), *args],
