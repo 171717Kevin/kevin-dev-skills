@@ -4,6 +4,7 @@
 检查三件事：
 1. 还没推送的提交里，新增的行有没有本机路径、本机用户名或其他敏感词；
 2. 这些提交的作者和提交者邮箱是不是 GitHub noreply；
+   （第 1、2 条跳过 upstream/main 已有的提交：那是原作者仓库里本来就公开的内容）
 3. 跑测试：默认只跑根目录 tests/（几秒）；加 --full 跑 scripts/verify_repo.py（约 2–3 分钟）。
 
 另外按 ROADMAP「之后再说」里的「下次复查」一行，到日期或派活记录够数时提醒一句（不拦推送）。
@@ -52,8 +53,20 @@ def sensitive_words() -> list[str]:
     return [w for w in dict.fromkeys(words) if len(w) >= 3]
 
 
+UPSTREAM = "upstream/main"
+
+
+def own_range(base: str) -> list[str]:
+    """待推送的提交里只看自己的：原作者仓库（upstream/main）已有的提交本来就公开，跳过。"""
+    has_upstream = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{UPSTREAM}^{{commit}}"],
+        cwd=REPO_ROOT, capture_output=True,
+    ).returncode == 0
+    return [f"{base}..HEAD", "--not", UPSTREAM] if has_upstream else [f"{base}..HEAD"]
+
+
 def check_diff(base: str) -> list[str]:
-    diff = git("log", "-p", "--format=commit %h", f"{base}..HEAD", "--", ".", f":!{SELF}")
+    diff = git("log", "-p", "--format=commit %h", *own_range(base), "--", ".", f":!{SELF}")
     words = sensitive_words()
     problems, commit, path = [], "", ""
     for line in diff.splitlines():
@@ -69,7 +82,7 @@ def check_diff(base: str) -> list[str]:
 
 
 def check_emails(base: str) -> list[str]:
-    rows = git("log", "--format=%h%x09%ae%x09%ce", f"{base}..HEAD").splitlines()
+    rows = git("log", "--format=%h%x09%ae%x09%ce", *own_range(base)).splitlines()
     problems = []
     for row in rows:
         commit, author, committer = row.split("\t")

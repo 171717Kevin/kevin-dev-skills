@@ -35,5 +35,41 @@ class ReviewReminderTest(unittest.TestCase):
         self.assertRegex(text, PREPUSH.REVIEW_RUNS_RE)
 
 
+class UpstreamCommitsTest(unittest.TestCase):
+    """从原作者仓库合进来的提交用的是作者自己的邮箱，不该拦；自己的提交照查。"""
+
+    def setUp(self) -> None:
+        import subprocess
+        import tempfile
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.old_root = PREPUSH.REPO_ROOT
+        PREPUSH.REPO_ROOT = self.repo
+
+        def run(*args: str, email: str = "me@users.noreply.github.com") -> None:
+            env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": email,
+                   "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": email,
+                   "HOME": self.tmp.name, "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"}
+            subprocess.run(["git", *args], cwd=self.repo, env=env, check=True, capture_output=True)
+
+        self.run_git = run
+        run("init", "-q", "-b", "main")
+        run("commit", "-q", "--allow-empty", "-m", "base")
+        run("update-ref", "refs/remotes/origin/main", "HEAD")
+        run("commit", "-q", "--allow-empty", "-m", "from upstream", email="author@example.com")
+
+    def tearDown(self) -> None:
+        PREPUSH.REPO_ROOT = self.old_root
+        self.tmp.cleanup()
+
+    def test_upstream_commit_is_skipped_but_own_commit_is_checked(self) -> None:
+        self.assertEqual(len(PREPUSH.check_emails("origin/main")), 2)  # 没有 upstream 时照查
+        self.run_git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        self.assertEqual(PREPUSH.check_emails("origin/main"), [])
+        self.run_git("commit", "-q", "--allow-empty", "-m", "mine", email="me@example.com")
+        self.assertEqual(len(PREPUSH.check_emails("origin/main")), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
