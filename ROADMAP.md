@@ -4,7 +4,6 @@
 
 ## 优先做
 
-- [ ] **第一次真实派活时选角色**：kevin-delegate 的 review、critique、diagnose、implement 四个角色还没选过 Agent，第一次用到时会问一次。打算：implement、review、critique 交给 codex；diagnose 两路用 codex 和 host（Claude 自己开全新子 Agent）。
 - [ ] **在真实任务里检查 explorer**：核对运行记录里的模型和 `kevin/agents/explorer.md` 是否一致（不信自报），步数够不够用。
 
 ## 之后再说
@@ -67,6 +66,7 @@
 - [x] 本仓库装了 pre-push 钩子（`.git/hooks/pre-push` → `scripts/prepush_check.py`，只在本机）（2026-12-12）
 - [x] 修好本机装了 opencode 时必然失败的 3 条 kevin-delegate 测试；新增自写 skill、路由表和链接清单的一致性检查（`tests/test_own_config.py`）；推送前检查改成脚本 `scripts/prepush_check.py`（2026-12-12）
 - [x] 按角色约定模型和推理强度，具体设置和查询位置见 `kevin/overrides.md` 第 5 节（2026-12-12）
+- [x] kevin-delegate 四个角色存进 `~/.oil-delegate/config.json`：implement、review、critique 用 codex，diagnose 两路用 codex 和 host（Claude 全新子 Agent）；逐个 dry-run 核对过去向。review、critique 和 implement 同为 codex 会有「独立性」警告，按第 5 节的分工有意保留（2026-12-20）
 
 ---
 
