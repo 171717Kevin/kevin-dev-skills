@@ -53,12 +53,15 @@
 | 小查找（没到全局规则的摸底门槛） | 主 Agent 自己 | —— | —— |
 | 大范围摸底 | Claude 子 Agent `explorer`（已安装时），按 kevin-explore 的规则，每路 8–12 步 | Haiku（写在 explorer 的角色文件里） | 只读 |
 | 方案确定后的实现 | Codex：`--role implement` | 跟随 Codex 默认 | 可写，只限契约里允许的文件 |
+| kevin-refactor 的重构小包（分包方案经用户确认后） | 大包派 Codex：`--role implement`，一个小包派一次；小包主 Agent 自己做（门槛见表下） | 跟随 Codex 默认 | 可写，只限该小包涉及的文件 |
 | 代码审查 | Codex：`--role review` | 跟随 Codex 默认 | 只读 |
 | 方案挑刺 | `--role critique`（Codex，或返回 `USE_HOST` 时用 Claude 全新子 Agent） | Codex 时跟随默认 | 只读 |
 | 卡住的问题 | `--role diagnose` 两路：一路 Codex，一路 Claude 全新子 Agent | Codex 那路跟随默认 | 只读 |
 | 产品取舍、最终验收、提交与合并 | 主 Agent，并问用户 | —— | —— |
 
 **派给 Codex 时不传 `--model`、`--effort`**：跟随 `~/.codex/config.toml` 里 `model` 和 `model_reasoning_effort` 两行的默认值（不在这里抄具体值，免得过期），要换模型只改那一处。kevin-delegate 的配置里也不存默认模型。Claude 子 Agent 只能用 Claude 模型，表里没写的沿用宿主默认。
+
+**重构小包的门槛**：只动一两个文件、几十行以内的 A 类纯搬移，主 Agent 自己做；跨多个文件的搬移，以及所有 B 类等价重构，派给 Codex。派发契约里写明本包类别（A/B），并写明「不得混入行为变更，发现旧缺陷只记录不修」。Codex 交回后，主 Agent 亲自跑 `refactor_check.py` 和快测验收，再进入 kevin-code-review。
 
 在 Codex 里当主 Agent 时，没有 `explorer`，摸底用 Codex 自己的子 Agent。能指定模型时用 gpt-6-luna、medium。这是为探索角色刻意固定的策略，独立于 Codex 默认模型，因此不读 `config.toml`。要调整就改本节。不能指定模型时由主 Agent 自己查。需要 Claude 帮忙时用 `--runner claude`。
 
